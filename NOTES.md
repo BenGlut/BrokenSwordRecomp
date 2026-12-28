@@ -39,8 +39,10 @@ The program reads both. `0x80031858`, each frame, for each of the two ports: id 
 - A mouse adds its two movement bytes and is clamped to the bounds (`0x80031BA0`); its two buttons are read from report byte 3 (`0x80031B74`).
 - A pad moves the cursor by 4 or 6 a frame, 32 with a shoulder button (`0x80030F20`).
 
-So `game.toml` offers the engine's native PlayStation Mouse (`special_devices = ["mouse"]`). That mouse is relative (the pointer is captured).
-A pointer that follows the computer's mouse, without capture, would be a small mod that writes the two cursor words; to be done and tested.
+So `game.toml` plugs the engine's native PlayStation Mouse into port 2 (`special_devices = ["mouse"]`, `p2_device = "mouse"`); the pad stays on port 1.
+The mod `broken-sword.mouse` (on by default) makes the game's cursor follow the computer's pointer, without capturing it: at the entry of `0x80031A90`
+it writes the port's two cursor words from `psx_mod_host_pointer()` (engine branch of `framework_pins.txt`). Seen in the running game (2026-12-28): the
+cursor lands where the pointer is, a click in the street makes George walk, and the pad still moves the same cursor.
 
 ### Memory card
 

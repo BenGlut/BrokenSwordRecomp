@@ -1,0 +1,23 @@
+format_version = 5
+id = "broken-sword.mouse"
+version = "1.0.0"
+name = "Your mouse"
+author = "BrokenSwordRecomp"
+description = "The game's pointer is where your computer's mouse is, as on a computer. Left click acts, right click looks, as with the PlayStation Mouse the game was made for. The pad keeps working."
+license = "PolyForm-Noncommercial-1.0.0"
+resolver = "declarative"
+save_compatibility = "shared"
+
+[[target]]
+game_id = "SCES-00347"
+
+[[feature]]
+id = "mouse"
+name = "Your mouse"
+description = "Off: the computer's mouse is a PlayStation Mouse, captured by the game window."
+group = "Quality of Life"
+default_enabled = true
+
+[[plugin]]
+feature = "mouse"
+id = "broken-sword.mouse"

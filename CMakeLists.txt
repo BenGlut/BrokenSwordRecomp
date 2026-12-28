@@ -35,7 +35,7 @@ psxrecomp_add_game_runtime(psx-runtime
     WINDOW_TITLE "Broken Sword"
     EXE_NAME "Broken_Sword"
     DEFAULT_GAME_CONFIG_PATH "game.toml"
-    MAX_PLAYERS 1
+    MAX_PLAYERS 2
     APP_ICON "${CMAKE_CURRENT_SOURCE_DIR}/assets/psxrecomp.ico"
     # The overlay entry must stay before CODEGEN_SETUP_SOURCES (multi-value).
     ${_overlays}
@@ -43,6 +43,9 @@ psxrecomp_add_game_runtime(psx-runtime
     GEN_FULL_GLOB "generated/SCES_003.47_full_*.c"
     CODEGEN_SETUP_SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/codegen_setup.c"
 )
+
+# The game's pointer follows the computer's mouse (package mods/preloaded/packages/broken-sword.mouse).
+target_sources(psx-runtime PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/mods/plugins/brokensword_mouse.c")
 
 foreach(_cfg game.toml game_options.toml)
     add_custom_command(TARGET psx-runtime POST_BUILD

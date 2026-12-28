@@ -3,7 +3,7 @@
 [game]
 name = "Broken Sword"
 id = "SCES-00347"
-players = 1
+players = 2
 exe = "disc/SCES_003.47"
 disc = "disc/game.cue"  # placeholder; the launcher stores the player's own disc in user settings
 load_address = "0x80010000"
@@ -32,6 +32,8 @@ known_crc32 = [
 seeds = "seeds/ghidra_funcs.txt"
 out_dir = "generated"
 strict = true
+# The game reads the mouse here: broken-sword.mouse places the pointer first (mods/plugins/brokensword_mouse.c).
+mod_function_entry_funcs = ["0x80031A90"]
 
 [runtime]
 window_title = "Broken Sword Recompiled"
@@ -49,6 +51,8 @@ aspect_ratio = "4:3"
 default_mode = "digital"
 # The program reads the PlayStation Mouse (id 0x12, checked in 0x80031858) on either port, each frame, beside a pad (id 0x41) on the other.
 special_devices = ["mouse"]
+# A pad in the first port, the computer's mouse in the second: the game reads both.
+p2_device = "mouse"
 
 # Online mount gate: digests + track count + optional TOC fingerprint
 # (see docs/NETPLAY.md).
