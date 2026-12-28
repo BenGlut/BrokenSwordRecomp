@@ -22,6 +22,7 @@ def sound():
 def host():                                  # what the sound device has read so far (rule C46)
     a = call('audio_stats'); h = a['taps'][2]
     return a['out']['active'], a['out']['mode'], h['frames'] / h['rate']
+def made(): return call('audio_stats')['taps'][0]['audible']      # what the game makes, before the player's volume: the test runs at volume 0
 pid = subprocess.check_output(['lsof', '-t', '-iTCP:4388', '-sTCP:LISTEN'], text=True).split()[0]
 def of_game(field): return subprocess.check_output(['ps', '-o', field + '=', '-p', pid], text=True).strip()
 def memory(): return int(of_game('rss')) // 1024
@@ -29,15 +30,16 @@ def cpu(): return sum(float(v) * 60 ** i for i, v in enumerate(reversed(of_game(
 
 print('video:', call('vblank_rate'))
 hd0 = call('hd_textures')
-h0 = host(); c0 = cpu(); t0 = last = time.time(); f1 = frame(); s0 = s1 = sound(); bad = []; n = 0; slowest = 99; old = None; same_looks = 0; peak = 0
+h0 = host(); c0 = cpu(); t0 = last = time.time(); f1 = frame(); s0 = s1 = sound(); m0 = m1 = made(); bad = []; n = 0; slowest = 99; old = None; same_looks = 0; peak = 0
 while time.time() - t0 < MINUTES * 60:
     x, y = random.randint(20, 620), random.randint(60, 440)
+    if random.random() < 0.2: x, y = random.choice((43, 81, 120, 158, 196)), 445        # the icons of a talk: without them a talk never ends
     mouse(x, y, False); time.sleep(0.4); mouse(x, y, True); time.sleep(random.uniform(1.5, 4))
     if random.random() < 0.15: press('CIRCLE', hold=8, after=20); time.sleep(2)
     now = time.time()
     if now - last < 30: continue
-    f, snd, d = frame(), sound(), call('dispatch_stats'); v = (f - f1) / (now - last); slowest = min(slowest, v); n += 1; m = memory(); peak = max(peak, m)
-    print(f'{now - t0:6.0f} s  {v:5.2f} a second  underruns {snd[0] - s1[0]}  dropped {snd[1] - s1[1]}  heard {(snd[2] - s1[2]) / 44100:5.1f} s  '
+    f, snd, mk, d = frame(), sound(), made(), call('dispatch_stats'); v = (f - f1) / (now - last); slowest = min(slowest, v); n += 1; m = memory(); peak = max(peak, m)
+    print(f'{now - t0:6.0f} s  {v:5.2f} a second  underruns {snd[0] - s1[0]}  dropped {snd[1] - s1[1]}  made {(mk - m1) / 44100:5.1f} s of sound  '
           f'unknown {d["miss_total"]}  interpreted {call("dirty_ram_stats").get("insns_run")}  {m} MB', flush=True)
     if v < 49: bad.append(f'{v:.1f} VBlanks a second at {now - t0:.0f} s')
     if snd[0] != s1[0]: bad.append(f'{snd[0] - s1[0]} sound underruns before {now - t0:.0f} s')
@@ -45,12 +47,13 @@ while time.time() - t0 < MINUTES * 60:
     if n % 4 == 0:
         new = pixels(shot(f'soak-{n // 4:02d}')); same_looks = same_looks + 1 if same(old, new, 0.01) else 0; old = new
         if same_looks >= 2: bad.append(f'the same picture for six minutes at {now - t0:.0f} s')
-    last, f1, s1 = time.time(), f, snd
+    last, f1, s1, m1 = time.time(), f, snd, mk
+    if n == 2 and (host()[2] - h0[2]) / (last - t0) < 0.5: fail('the sound device reads nothing: no count of gaps is possible')      # rule C46: stop at once
 d = time.time() - t0; h1 = host(); read = h1[2] - h0[2]; hd1 = call('hd_textures')
 print(f'{d / 60:.1f} minutes, slowest half minute {slowest:.2f} VBlanks a second, {100 * (cpu() - c0) / d:.0f} % of a core, memory {peak} MB at most')
-print(f'host: active {h1[0]}, mode {h1[1]}, {read:.0f} s of sound read in {d:.0f} s ({read / d:.3f}), sound underruns {sound()[0] - s0[0]}, heard {(sound()[2] - s0[2]) / 44100:.0f} s')
+print(f'host: active {h1[0]}, mode {h1[1]}, {read:.0f} s of sound read in {d:.0f} s ({read / d:.3f}), sound underruns {sound()[0] - s0[0]}, the game made {(made() - m0) / 44100:.0f} s of sound')
 q = hd1.get('draw_queries', 0) - hd0.get('draw_queries', 0)
 if q: print(f'HD: {100 * (hd1["applied_draws"] - hd0["applied_draws"]) / q:.1f} % of the textured draws ({q})')
-if h1[0] != 1 or h1[1] != 'bridge-pull' or read / d < 0.95: bad.append('the sound device did not read the sound: the underrun count says nothing')
+if h1[0] != 1 or h1[1] != 'bridge-pull' or read / d < 0.97: bad.append('the sound device did not read the sound: the underrun count says nothing')
 report()
 sys.exit('FAILED: ' + '; '.join(bad[:10]) if bad else 0)

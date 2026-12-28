@@ -18,7 +18,7 @@ HIDE="LNG_TEST_HIDDEN=1 PSX_HIDDEN_WINDOW=1"; [ -n "${SHOW:-}" ] && HIDE=""
 open_kit() {                       # open_kit <name> <seconds to wait> <launcher script> [arguments]: what a player's double click does
   local name="$1" limit="$2" script="$3" t; shift 3; free_port; t=$(date +%s); rm -f "$L/$name"-*.png
   ( cd "$K" && exec env -i HOME="$HOME" USER="$USER" TERM=xterm TMPDIR="${TMPDIR:-/tmp}" PSX_VSYNC=0 $HIDE \
-      LNG_FORCE_USABLE_BOUNDS=1920x1080 PSX_DEBUG_SERVER=1 PSX_X_INPUT_INJECT_FULL=1 SDL_AUDIO_DRIVER=dummy SDL_AUDIODRIVER=dummy ${KIT_ENV:-} LNG_SCRIPT="$script" \
+      LNG_FORCE_USABLE_BOUNDS=1920x1080 PSX_DEBUG_SERVER=1 PSX_X_INPUT_INJECT_FULL=1 ${SOUND_ENV-SDL_AUDIO_DRIVER=dummy SDL_AUDIODRIVER=dummy} ${KIT_ENV:-} LNG_SCRIPT="$script" \
       zsh -lc '[ -n "$1" ] && PATH="$1:$PATH"; shift; exec ./Broken_Sword "$@"' kit "${KIT_PATH:-}" "$@" ) > "$L/$name.log" 2>&1 & R=$!
   while [ $(( $(date +%s) - t )) -lt "$limit" ]; do
     sleep 2
@@ -64,13 +64,24 @@ first)
   echo "KIT FIRST DONE: look at the pictures of logs/kit" ;;
 soak)                                           # soak <set up kit folder> <minutes>: PLAY in the launcher, a new game to the first street, then soak.py
   K="$(cd "$2" && pwd)" && own_port || exit 1
-  open_kit soak 120 "$(play soak)"
+  # the real sound device, muted (rule C46: the test device of the minis reads too slowly): nothing comes out of the computer
+  [ -f "$K/build-release/settings.toml" ] || : > "$K/build-release/settings.toml"
+  for f in $(find "$K" -name settings.toml); do "$PY" tools/run/volume.py "$f" 0; echo "volume 0 in ${f#$K/}"; done
+  SOUND_ENV="SDL_AUDIO_DRIVER=coreaudio SDL_AUDIODRIVER=coreaudio"; open_kit soak 120 "$(play soak)"
   route soak $TO_STREET; rm -rf logs/shots; mkdir -p logs/shots
   "$PY" tools/run/soak.py "${3:-30}" > "$L/soak-run.log" 2>&1; rc=$?; rm -rf "$L/soak-shots"; cp -R logs/shots "$L/soak-shots"; stop
   tail -20 "$L/soak-run.log" | cut -c1-250; exit $rc ;;
 film)                                           # film <set up kit folder> <take folder>: PLAY, a new game to the first street, tools/run/film.py
   K="$(cd "$2" && pwd)" && own_port || exit 1
-  KIT_ENV="PSX_X_DEBUG_PAUSE=1 PSX_INTERNAL_RESOLUTION=4x"; open_kit film 120 "$(play film)"
+  # a player's build refuses to record its sound (rule C50): the take is made with a second build of the same installed kit, in the mode "quick"
+  if [ ! -x "$K/build-film/Broken_Sword" ]; then
+    ( cd "$K" && "$PY" psxrecomp/psxrecomp_cli.py rebuild --config game.toml --project-root . --build-dir build-film --exe-basename Broken_Sword \
+        --no-pgo --cmake-extra=-DPSX_BUILD_MODE=quick ) > "$L/film-build.log" 2>&1 || { echo "FAILED: the film build"; tail -15 "$L/film-build.log" | cut -c1-200; exit 1; }
+  fi
+  for f in mods saves settings.toml input.ini keybinds.ini; do [ -e "$K/build-release/$f" ] && { rm -rf "$K/build-film/$f"; cp -R "$K/build-release/$f" "$K/build-film/"; }; done
+  [ -f "$K/build-film/game.toml" ] || cp "$K/build-release/game.toml" "$K/build-film/"
+  K="$K/build-film"; own_port || exit 1
+  KIT_ENV="PSX_X_DEBUG_PAUSE=1 PSX_INTERNAL_RESOLUTION=4x"; open_kit film 120 "wait:120;shot:$L/film-1.png;click:483,759;wait:600;shot:$L/film-2.png;click:969,820;wait:54000" --disc "$CUE"
   route film $TO_STREET; "$PY" tools/run/film.py "$3" > "$L/film-run.log" 2>&1; rc=$?; stop; tail -8 "$L/film-run.log" | cut -c1-250; exit $rc ;;
 pictures)                                       # pictures <set up kit folder>: the stills of the README, at 4x, to logs/kit/pictures
   K="$(cd "$2" && pwd)" && own_port || exit 1
