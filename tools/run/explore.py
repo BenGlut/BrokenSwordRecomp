@@ -1,9 +1,15 @@
 #!/usr/bin/env python3
 """explore.py step...: walk through the running game by hand and keep a picture and the engine's figures at each place.
   w12 wait 12 s    pSTART press, held 20 pictures (pSTART@2: second port)    s:name picture    f:name a picture every 2 s for 20 s    a sound figures    g video mode
-  v:name the video memory's picture    m:x,y put the game's cursor there    r:addr,words read the memory    d:command[,key=value] ask the debug server    h:x,y the computer's mouse goes there (window units) and left clicks"""
-import json, sys, time
+  v:name the video memory's picture    m:x,y put the game's cursor there    r:addr,words read the memory    d:command[,key=value] ask the debug server    h:x,y the computer's mouse goes there (window units) and left clicks (o:x,y moves without clicking; H: and O: take screen units)"""
+import json, struct, sys, time
 from steps import *
+window = None
+def to_window(x, y):                                                        # the screen's numbers to window units: a picture says how big the window is
+    global window
+    if not window:
+        with open(shot('window'), 'rb') as f: window = struct.unpack('>II', f.read(24)[16:])
+    return x * window[0] // 640, y * window[1] // 480
 def sound():
     s = call('audio_stats'); v = call('spu_voices'); say('audio', json.dumps(s)[:900]); say('voices', json.dumps(v)[:900])
 for step in sys.argv[1:]:
@@ -25,6 +31,11 @@ for step in sys.argv[1:]:
         frames(4); say('cursor', u32(0x80067454), u32(0x8006745C))
     elif step.startswith('h:'):
         x, y = map(int, step[2:].split(',')); say('mouse', call('host_mouse', x=x, y=y)); frames(8); say('pointer', u32(0x80067454 + 4), u32(0x8006745C + 4))
+    elif step.startswith('o:'):                                             # the computer's mouse moves there without a click (a wheel step)
+        x, y = map(int, step[2:].split(',')); say('hover', call('host_mouse', x=x, y=y, wheel=1)); frames(8); say('pointer', u32(0x80067454 + 4), u32(0x8006745C + 4))
+    elif step[0] in 'HO' and step[1:2] == ':':                              # h: and o: in the screen's numbers (640x480), whatever the window's size
+        x, y = to_window(*map(int, step[2:].split(','))); say('hover' if step[0] == 'O' else 'mouse', call('host_mouse', x=x, y=y, wheel=int(step[0] == 'O'))); frames(8)
+        say('pointer', u32(0x80067454 + 4), u32(0x8006745C + 4))
     elif step.startswith('r:'):
         a, n = step[2:].split(','); say(a, [hex(u32(int(a, 16) + 4 * i)) for i in range(int(n))])
     elif step.startswith('d:'):                                             # any debug command: d:name,key=value
