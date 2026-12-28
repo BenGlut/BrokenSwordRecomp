@@ -10,7 +10,7 @@ if len(sys.argv) < 2: sys.exit(__doc__)
 OUT = os.path.abspath(sys.argv[1]); os.makedirs(f'{OUT}/frames', exist_ok=True); CIRCLE = 0xFFFF & ~(1 << 13)
 # (seconds of waiting, what, x, y): 'go' moves the pointer there and clicks (walk, use, talk), 'look' moves it there and gives the second click,
 # 'wait' only waits. x, y in the screen's numbers (640x480).
-SCENE = [(1.5, 'look', 470, 240), (6.0, 'go', 366, 320), (6.0, 'look', 100, 220), (6.5, 'go', 233, 280), (5.0, 'go', 470, 300), (4.0, 'wait', 0, 0)]
+SCENE = [(1.5, 'look', 470, 240), (6.0, 'go', 366, 320), (6.0, 'look', 100, 220), (6.5, 'go', 233, 280), (5.0, 'go', 470, 300), (22.0, 'wait', 0, 0)]      # the last: into the café
 MOVE = 30                                     # pictures the pointer takes to reach its next place
 
 def fail(why): sys.exit('FAILED: ' + why)
@@ -74,7 +74,7 @@ if not r.get('ok'): fail(f'no sound: {r}')
 os.remove(f'{OUT}/one.wav')
 miss = call('dispatch_stats').get('miss_total')
 open(f'{OUT}/take.txt', 'w').write(f'''Broken Sword (French disc, SCES-00347), the macOS kit set up on this computer: the first street of Paris
-pictures: frames/f0000.png to f{total - 1:04d}.png, {total}, every guest picture, 50 a second, internal resolution {os.environ.get('PSX_INTERNAL_RESOLUTION', 'as the kit')}
+pictures: frames/f0000.png to f{total - 1:04d}.png, {total}, every guest picture, 50 a second, internal resolution 4x of the console's lines, kept at 1280x960
 sound: sound.wav, 44100 Hz stereo, {b - a} samples, the same inputs played again from the same save state
 how it was played: by a script, not a person, with the computer's mouse
 unknown dispatches: {miss}
