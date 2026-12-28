@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """explore.py step...: walk through the running game by hand and keep a picture and the engine's figures at each place.
   w12 wait 12 s    pSTART press, held 20 pictures (pSTART@2: second port)    s:name picture    f:name a picture every 2 s for 20 s    a sound figures    g video mode
-  v:name the video memory's picture    x:name the picture at the internal resolution (IR=4x)    m:x,y put the game's cursor there    r:addr,words read the memory    d:command[,key=value] ask the debug server    h:x,y the computer's mouse goes there (window units) and left clicks (o:x,y moves without clicking; H: and O: take screen units)"""
+  v:name the video memory's picture    x:name the picture at the internal resolution (IR=4x)    m:x,y put the game's cursor there    r:addr,words read the memory    n:name count the HD draws since the last n:    d:command[,key=value] ask the debug server    h:x,y the computer's mouse goes there (window units) and left clicks (o:x,y moves without clicking; H: and O: take screen units)"""
 import json, struct, sys, time
 from steps import *
 window = None
+counts, last = {}, [0, 0]                      # n:name: the textured draws since the last n:, [in HD, all] (docs/hd-coverage.json)
 def to_window(x, y):                                                        # the screen's numbers to window units: a picture says how big the window is
     global window
     if not window:
@@ -42,5 +43,8 @@ for step in sys.argv[1:]:
     elif step.startswith('d:'):                                             # any debug command: d:name,key=value
         name, *args = step[2:].split(','); say(name, json.dumps(call(name, **{k: int(v, 0) for k, v in (a.split('=') for a in args)}))[:4000])
     elif step == 'g': say(json.dumps(call('gpu_state'))[:900])
+    elif step.startswith('n:'):
+        h = call('hd_textures'); now = [h.get('applied_draws', 0), h.get('draw_queries', 0)]; counts[step[2:]] = [now[0] - last[0], now[1] - last[1]]; last = now
+        say('count', step[2:], counts[step[2:]]); open(f'{OUT}/counts.json', 'w').write(json.dumps(counts, indent=1))
     else: sys.exit(f'unknown step {step}')
 say('done', call('dispatch_stats'))

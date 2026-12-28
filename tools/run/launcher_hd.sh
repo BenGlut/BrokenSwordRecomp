@@ -29,7 +29,8 @@ onplay)
   echo "the game runs $(( $(date +%s) - t )) s after opening"; kill $D 2>/dev/null; D=""
   [ -s "$PACK/made.txt" ] || { echo "FAILED: no HD pack"; exit 1; }; head -3 "$PACK/made.txt"
   echo "pictures: $(ls "$PACK/replacements" | wc -l | tr -d ' '), pack $(du -sk "$PACK" | cut -f1) KB, mods/ at most $(cat "$L/peak" 2>/dev/null) KB"
-  rm -rf logs/shots; mkdir -p logs/shots; "$PY" tools/run/explore.py w40 pSTART w4 pCROSS w4 pSTART w4 pCROSS w45 s:street x:street d:hd_textures > "$L/count.log" 2>&1; rc=$?
-  rm -rf "$L/shots"; cp -R logs/shots "$L/shots"; grep -E "hd_textures|FAILED" "$L/count.log" | cut -c1-900; exit $rc ;;
+  rm -rf logs/shots; mkdir -p logs/shots; "$PY" tools/run/explore.py w40 n:intro-film pSTART w4 pCROSS w4 pSTART w4 pCROSS w45 n:new-game w6 n:street x:street \
+    O:366,320 H:366,320 w8 n:walk-and-talk x:talk pSELECT w6 n:panel x:panel O:155,241 H:155,241 w3 O:230,245 H:230,245 w30 n:save-slots x:slots d:hd_textures > "$L/count.log" 2>&1; rc=$?
+  rm -rf "$L/shots"; cp -R logs/shots "$L/shots"; grep -E "count |hd_textures|FAILED" "$L/count.log" | cut -c1-900; exit $rc ;;
 *) sed -n 2,6p "$0"; exit 2 ;;
 esac
