@@ -1,0 +1,48 @@
+{
+  "format_version": 1,
+  "game": {
+    "name": "Broken Sword",
+    "id": "SCES-00347",
+    "boot_exe": "SCES_003.47"
+  },
+  "marketing": {
+    "description": "",
+    "publisher": "",
+    "year": "1996",
+    "region": "Europe",
+    "players": 1
+  },
+  "rom_identity": {
+    "cue_name": "Chevaliers de Baphomet, Les (France).cue",
+    "bin_name": "Chevaliers de Baphomet, Les (France).bin",
+    "track_counts": [
+      1
+    ],
+    "require_cue": true,
+    "data_track": {
+      "size": 511237776,
+      "md5": "1050469711087cea46de676a3c9314f6",
+      "sha1": "bb6318d1f1e8c20d8789e69d80523bbcf28cee83",
+      "crc32": "f2dded33"
+    },
+    "disc_fp": "1f5428f2c16dd2521000796f4b07783b03b0195c45e6417fb766424b04f15006"
+  },
+  "exe": {
+    "load_address": "0x80010000",
+    "entry_pc": "0x800331EC",
+    "text_size": "0x00057800",
+    "stack_base": "0x801FFFF0"
+  },
+  "seeds": {
+    "count": 651,
+    "source": "boot_exe_jal"
+  },
+  "warnings": [
+    "cue has only 1 TRACK \u2014 Track-01-only dumps fail multi-track netplay/catalog gates; prefer a full Redump cue."
+  ],
+  "notes": [
+    "entry_pc/load_address/text_size/stack_base taken from PS-X EXE header.",
+    "seeds are first-pass boot-EXE JAL targets (+ entry); expect to grow as overlays / runtime paths are discovered.",
+    "required_disc_fp is psxrecomp-toc-v1 (matches runtime DiscIdentity)."
+  ]
+}

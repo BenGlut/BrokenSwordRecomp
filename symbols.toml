@@ -1,0 +1,8 @@
+# Broken Sword: symbol map (psxrecomp/docs/SYMBOLS.md).
+
+[[func]]
+pc = 0x800331EC
+name = "BootEntry"
+emit = false
+status = "guessed"
+note = "SYSTEM.CNF / EXE entry PC (probe seed)"
