@@ -79,14 +79,16 @@ tools/run/run.sh build-release tools/run/explore.py w40 pSTART w4 pCROSS w4 pSTA
 
 Format facts from ScummVM's Sword1 engine (GPL; read for the format, no code taken), then checked here.
 
-- `SWORDRES.RIF`: 14 clusters, 4850 resources; `tools/study/clusters.py` reads it to the last byte.
+- `SWORDRES.RIF`: 14 clusters, 4850 resources; `tools/assets/brokensword_disc.py` reads the disc.
 - Room table in `SCES_003.47` at `0x8004FE40` (room 1), 52 bytes a room: layers, width, height, grid width, then 4 layer, 3 grid, 2 palette and
   2 parallax resource ids.
-- A background (layer 0) is `PMOC` + one offset a tile + compressed 16x16 tiles of 8-bit indices, at half height. `tools/study/screens.py` rebuilds 80
+- A background (layer 0) is `PMOC` + one offset a tile + compressed 16x16 tiles of 8-bit indices, at half height. `tools/study/screens.py` draws 80
   rooms; rooms 53, 54 (tall or special) and 45, 55, 57, 63, 71 (half width) are not read yet.
-- The game uploads those 256 bytes unchanged: the engine's texture hash is the disc tile's. Its palette is `screens.clut()`: each 6-bit part is
+- The game uploads those 256 bytes unchanged: the engine's texture hash is the disc tile's. Its palette is `brokensword_disc.clut()`: each 6-bit part is
   `(v - 3) / 2`, a black colour other than colour 0 is 1. Room 1: 637 tiles, 533 seen in the game, all 533 named the same from the disc
   (`tools/study/check_tiles.py`). So the pack of the backgrounds can be made from the disc: enlarge each room as one picture, cut it into its tiles.
 - Fades make 16 darker palettes of every tile (17 names a tile in the dumps); what the pack does about them is open.
 - The other 273 of the 806 pictures drawn there are not background tiles (foreground layers, parallax, sprites): formats not read yet.
 - Draws of that street: textured 16x16 sprites (`0x65`), a few textured quads (`0x2D`).
+- `tools/assets/brokensword_hdpack.py` makes the pack of the backgrounds with the shared `dualpass.py`: one picture a tile, its 8 neighbouring dots
+  given to the passes. Room 1: 630 pictures, the 533 tiles seen in the game among them. Not tried in the game yet.

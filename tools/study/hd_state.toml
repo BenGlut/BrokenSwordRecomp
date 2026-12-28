@@ -1,0 +1,14 @@
+# Study: HD Texture Packs on, loading replacements. Copy to build-release/mods/state.toml for one run, then remove it.
+format_version = 2
+
+[[package]]
+id = "psx.enhancement.hd-textures"
+version = "1.0.0"
+
+[[feature]]
+package_id = "psx.enhancement.hd-textures"
+id = "hd-textures"
+enabled = true
+[feature.values]
+dump = "false"
+replacements = "true"

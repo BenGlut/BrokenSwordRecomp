@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """explore.py step...: walk through the running game by hand and keep a picture and the engine's figures at each place.
   w12 wait 12 s    pSTART press, held 20 pictures (pSTART@2: second port)    s:name picture    f:name a picture every 2 s for 20 s    a sound figures    g video mode
-  v:name the video memory's picture    m:x,y put the game's cursor there    r:addr,words read the memory    d:command[,key=value] ask the debug server    h:x,y the computer's mouse goes there (window units) and left clicks (o:x,y moves without clicking; H: and O: take screen units)"""
+  v:name the video memory's picture    x:name the picture at the internal resolution (IR=4x)    m:x,y put the game's cursor there    r:addr,words read the memory    d:command[,key=value] ask the debug server    h:x,y the computer's mouse goes there (window units) and left clicks (o:x,y moves without clicking; H: and O: take screen units)"""
 import json, struct, sys, time
 from steps import *
 window = None
@@ -24,6 +24,7 @@ for step in sys.argv[1:]:
         for i in range(10):
             shot(f'{step[2:]}-{i}'); say(step[2:], i, json.dumps(call('fmv_state'))[:300]); time.sleep(2)
     elif step == 'a': sound()
+    elif step.startswith('x:'): say('hires', json.dumps(call('screenshot_hires', path=f'{OUT}/x-{step[2:]}.png')))       # the picture as drawn inside
     elif step.startswith('v:'): say('vram', json.dumps(call('screenshot_file', path=f'{OUT}/v-{step[2:]}.png')))
     elif step.startswith('m:'):
         for a, value in zip((0x800670C8, 0x800670CA), map(int, step[2:].split(','))):      # the screen's numbers

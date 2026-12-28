@@ -1,0 +1,103 @@
+"""brokensword_disc.py: the rooms' background tiles of Broken Sword (SCES-00347), read from the player's own disc. Python 3, standard library only.
+
+SWORDRES.RIF indexes the *.CLU resource files; SCES_003.47 holds the room table (52 bytes a room: layers, width, height, grid width, then 4 layer,
+3 grid, 2 palette and 2 parallax resource ids). A PlayStation background is 16x16 tiles of 8-bit indices at half height, each tile compressed.
+Format facts as documented by ScummVM's Sword1 engine (GPL; no code of it is here)."""
+import os, re, struct
+
+ROOMS, FIRST_ROOM, LAST_ROOM = 0x8004FE40, 1, 99                             # address and number of the first entry, and the last one tried
+
+class Disc:
+    """the files of a disc image: a .cue or a raw .bin (2352 bytes a sector)"""
+    def __init__(self, path):
+        if path.lower().endswith('.cue'):
+            with open(path, encoding='utf-8', errors='replace') as f: name = re.search(r'^\s*FILE\s+"?(.+?)"?\s+BINARY', f.read(), re.M | re.I)
+            if not name: raise ValueError('no data file in ' + path)
+            path = os.path.join(os.path.dirname(os.path.abspath(path)), name[1])
+        self.f = open(path, 'rb'); top = self.sector(16)
+        if top[1:6] != b'CD001': raise ValueError('not a raw disc image (2352 bytes a sector): ' + path)
+        self.files = {}; self.walk(struct.unpack_from('<I', top, 158)[0], struct.unpack_from('<I', top, 166)[0], '', 0)
+    def sector(self, n):
+        self.f.seek(n * 2352); s = self.f.read(2352); return s[16:2064] if s[15:16] == b'\x01' else s[24:2072]
+    def walk(self, lba, size, folder, depth):
+        for n in range((size + 2047) // 2048):
+            s = self.sector(lba + n); o = 0
+            while o + 33 < len(s) and s[o]:
+                length, flags = s[o + 32], s[o + 25]; name = s[o + 33:o + 33 + length]
+                at, big = struct.unpack_from('<I', s, o + 2)[0], struct.unpack_from('<I', s, o + 10)[0]
+                if name not in (b'\x00', b'\x01'):
+                    path = folder + name.decode('ascii', 'replace').split(';')[0]
+                    if flags & 2:
+                        if depth < 8: self.walk(at, big, path + '/', depth + 1)
+                    else: self.files[path] = at, big
+                o += s[o]
+    def read(self, path, offset=0, length=None):
+        lba, size = self.files[path]; length = size - offset if length is None else length; first = offset // 2048
+        data = b''.join(self.sector(lba + n) for n in range(first, (offset + length + 2047) // 2048))
+        return data[offset - first * 2048:offset - first * 2048 + length]
+
+class Game:
+    """the resources and rooms of a disc"""
+    def __init__(self, source):
+        self.disc = Disc(source)
+        if 'SCES_003.47' not in self.disc.files: raise ValueError('not the French disc of Broken Sword (SCES-00347)')
+        self.exe = self.disc.read('SCES_003.47'); self.found = index(self.disc.read('SWORDRES.RIF'))
+    def resource(self, res):
+        name, offset, length = self.found[res]
+        return self.disc.read(name.upper() + '.CLU', offset, length)
+    def room(self, n):
+        at = ROOMS + 52 * (n - FIRST_ROOM) - 0x80010000 + 0x800
+        layers, width, height, grid = struct.unpack_from('<4H', self.exe, at)
+        ids = struct.unpack_from('<11I', self.exe, at + 8)
+        return dict(layers=layers, width=width, height=height, layer=ids[:4], grid=ids[4:7], palette=ids[7:9], parallax=ids[9:11])
+    def background(self, n):
+        """(columns, rows, [256-byte tile], 256 video memory words) of a room, or None when it has none or its form is not read yet"""
+        r = self.room(n)
+        if not r['layers'] or r['layer'][0] not in self.found or any(p not in self.found for p in r['palette']): return None
+        try: cols, rows, ts = tiles(self.resource(r['layer'][0]), r['width'], r['height'])
+        except (IndexError, struct.error): return None                     # half width and tall rooms
+        return cols, rows, ts, clut(*(self.resource(p) for p in r['palette']))
+
+def index(d):
+    """resource id (cluster+1, group, number) -> (cluster name, offset, length), from SWORDRES.RIF"""
+    at = 0
+    def u32():
+        nonlocal at
+        v = struct.unpack_from('<I', d, at)[0]; at += 4; return v
+    def flags(): return [u32() for _ in range(u32())]
+    found = {}
+    for c, here in enumerate(flags()):
+        if not here: continue
+        name = d[at:at + 32].split(b'\0')[0].decode('ascii'); at += 32
+        for g, group in enumerate(flags()):
+            if not group: continue
+            for r, res in enumerate(flags()):
+                if res: found[(c + 1) << 24 | g << 16 | r] = (name, u32(), u32())
+    return found
+
+def hif(d, at):
+    """one compressed tile: a flag byte for 8 items, high bit first; 0 a byte, 1 a big-endian word (length-3 : distance-1), FFFF ends"""
+    out = bytearray()
+    while True:
+        flags = d[at]; at += 1
+        for bit in range(7, -1, -1):
+            if not flags >> bit & 1: out.append(d[at]); at += 1; continue
+            word = d[at] << 8 | d[at + 1]; at += 2
+            if word == 0xFFFF: return bytes(out)
+            for _ in range((word >> 12) + 3): out.append(out[-(word & 0xFFF) - 1])
+
+def tiles(data, width, height):
+    """(columns, rows, [256-byte tile]) of a background resource"""
+    cols, rows = width // 16, (height // 2 + 15) // 16
+    offsets = struct.unpack_from(f'<{cols * rows}I', data, 4)
+    out = [hif(data, o) if data[:4] == b'PMOC' else data[o:o + 256] for o in offsets]
+    if any(len(t) != 256 for t in out): raise IndexError('not a background of tiles')
+    return cols, rows, out
+
+def clut(a, b):
+    """the 256 video memory words the game writes for a room's palettes, at full light: the first 184 colours from one resource, the rest from
+    the second; each 6-bit part is (v - 3) / 2, and a black colour other than colour 0 becomes 1 so that it is not transparent"""
+    raw = bytearray(768); raw[:552] = a[:552]; raw[552:552 + min(216, len(b))] = b[:216]
+    words = [sum(max(raw[i * 3 + k] - 3, 0) >> 1 << 5 * k for k in range(3)) or 1 for i in range(256)]
+    words[0] = 0
+    return words
