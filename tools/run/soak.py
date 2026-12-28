@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """soak.py <minutes>: play the running game for <minutes> from the first street, at normal speed and without a pause: the computer's mouse clicks
-places of the screen (walk, look, talk, the icons of a talk) and the pad's Circle gives the second click now and then. The panel (SELECT) is never
+places of the screen (walk, look), the pad's Circle gives the right button's click (use, talk), and both are tried on a talk's icons. The panel (SELECT) is never
 opened, so nothing is saved or erased. Every 30 seconds: VBlanks a second (50 on this disc), sound underruns, the sound heard, unknown code, memory,
 and every two minutes a picture. Ends FAILED on a slow half minute, a sound underrun, unknown code, or a picture that no longer changes.
 Start it through tools/run/kit.sh soak <set up kit folder> <minutes>."""
@@ -31,11 +31,19 @@ def cpu(): return sum(float(v) * 60 ** i for i, v in enumerate(reversed(of_game(
 print('video:', call('vblank_rate'))
 hd0 = call('hd_textures')
 h0 = host(); c0 = cpu(); t0 = last = time.time(); f1 = frame(); s0 = s1 = sound(); m0 = m1 = made(); bad = []; n = 0; slowest = 99; old = None; same_looks = 0; peak = 0
+tried = {'left': [0, 0], 'right': [0, 0]}                                        # clicks in the bar of a talk's icons: [made, then words heard]
 while time.time() - t0 < MINUTES * 60:
-    x, y = random.randint(20, 620), random.randint(60, 440)
-    if random.random() < 0.2: x, y = random.choice((43, 81, 120, 158, 196)), 445        # the icons of a talk: without them a talk never ends
-    mouse(x, y, False); time.sleep(0.4); mouse(x, y, True); time.sleep(random.uniform(1.5, 4))
-    if random.random() < 0.15: press('CIRCLE', hold=8, after=20); time.sleep(2)
+    if random.random() < 0.25:                                              # the icons of a talk, at the bottom: without them a talk never ends
+        x, button = random.choice((40, 80, 120, 160, 200)), random.choice(('left', 'right'))
+        mouse(x, 456, False); time.sleep(1); m = made()
+        if button == 'left': mouse(x, 456, True)
+        else: press('CIRCLE', hold=12, after=20)                            # the pad's Circle: the same as the mouse's right button for the game
+        time.sleep(5); words = (made() - m) / 44100; tried[button][0] += 1; tried[button][1] += words > 1
+        if words > 1: print(f'        icon at {x}, {button} button: {words:.1f} s of sound in the 5 s after', flush=True)
+    else:
+        x, y = random.randint(20, 620), random.randint(60, 420)
+        mouse(x, y, False); time.sleep(0.4); mouse(x, y, True); time.sleep(random.uniform(1.5, 4))
+        if random.random() < 0.3: press('CIRCLE', hold=8, after=20); time.sleep(2)      # use and talk
     now = time.time()
     if now - last < 30: continue
     f, snd, mk, d = frame(), sound(), made(), call('dispatch_stats'); v = (f - f1) / (now - last); slowest = min(slowest, v); n += 1; m = memory(); peak = max(peak, m)
@@ -55,5 +63,6 @@ print(f'host: active {h1[0]}, mode {h1[1]}, {read:.0f} s of sound read in {d:.0f
 q = hd1.get('draw_queries', 0) - hd0.get('draw_queries', 0)
 if q: print(f'HD: {100 * (hd1["applied_draws"] - hd0["applied_draws"]) / q:.1f} % of the textured draws ({q})')
 if h1[0] != 1 or h1[1] != 'bridge-pull' or read / d < 0.97: bad.append('the sound device did not read the sound: the underrun count says nothing')
+print('bar of the icons, clicks followed by sound: ' + ', '.join(f'{k} {v[1]} of {v[0]}' for k, v in tried.items()))
 report()
 sys.exit('FAILED: ' + '; '.join(bad[:10]) if bad else 0)

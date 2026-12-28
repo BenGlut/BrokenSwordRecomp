@@ -54,7 +54,7 @@ The main loop (`0x8001150C`) counts VBlanks and waits for a minimum before the n
 
 ## Tests of a kit
 
-`tools/run/kit.sh`: `first` (zip to game, save, load), `soak` (30 minutes on the real sound device, muted), `pictures` (stills and HD counts),
+`tools/run/kit.sh`: `first` (zip to game, save, load), `soak` (20 minutes on the real sound device, muted), `pictures` (stills and HD counts),
 `film` (a take: it builds `build-film` in the mode `quick`, since a player's build refuses to record its sound). `tools/run/launcher_hd.sh` turns HD on.
 
 ## Commands

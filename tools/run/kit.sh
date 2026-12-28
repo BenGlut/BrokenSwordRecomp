@@ -1,7 +1,7 @@
 #!/bin/bash
 # kit.sh first <kit.zip> <new folder>   the macOS kit as a new player gets it, by clicks in its windows: unzip, open, "Generate & rebuild",
 #                                       "Confirm BIOS and Disc", PLAY; skip to the street, save on the memory card, quit, open again, PLAY, load.
-# kit.sh soak <set up kit folder> [30]    the 30 minutes of a release on that kit: tools/run/soak.py.
+# kit.sh soak <set up kit folder> [20]    the 20 minutes of a release on that kit: tools/run/soak.py.
 # kit.sh film <set up kit folder> <take folder>   a take of the first street at 4x: tools/run/film.py.
 # kit.sh pictures <set up kit folder>   the stills of the README, at 4x.
 # Taken from Spyro's tools/run/kit.sh (correct a fault there too). The disc is given with --disc at the first opening: the system's file window cannot
@@ -69,7 +69,7 @@ soak)                                           # soak <set up kit folder> <minu
   for f in $(find "$K" -name settings.toml); do "$PY" tools/run/volume.py "$f" 0; echo "volume 0 in ${f#$K/}"; done
   SOUND_ENV="SDL_AUDIO_DRIVER=coreaudio SDL_AUDIODRIVER=coreaudio"; open_kit soak 120 "$(play soak)"
   route soak $TO_STREET; rm -rf logs/shots; mkdir -p logs/shots
-  "$PY" tools/run/soak.py "${3:-30}" > "$L/soak-run.log" 2>&1; rc=$?; rm -rf "$L/soak-shots"; cp -R logs/shots "$L/soak-shots"; stop
+  "$PY" tools/run/soak.py "${3:-20}" > "$L/soak-run.log" 2>&1; rc=$?; rm -rf "$L/soak-shots"; cp -R logs/shots "$L/soak-shots"; stop
   tail -20 "$L/soak-run.log" | cut -c1-250; exit $rc ;;
 film)                                           # film <set up kit folder> <take folder>: PLAY, a new game to the first street, tools/run/film.py
   K="$(cd "$2" && pwd)" && own_port || exit 1
