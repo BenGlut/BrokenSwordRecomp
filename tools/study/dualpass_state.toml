@@ -1,0 +1,11 @@
+# Study: the game's DualPass HD on, with a pack already in mods/texture-packs/SCES-00347-dualpass. Copy to build-release/mods/state.toml for one run.
+format_version = 2
+
+[[package]]
+id = "broken-sword.hd-textures"
+version = "1.0.0"
+
+[[feature]]
+package_id = "broken-sword.hd-textures"
+id = "hd-textures"
+enabled = true

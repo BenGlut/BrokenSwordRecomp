@@ -96,3 +96,5 @@ Format facts from ScummVM's Sword1 engine (GPL; read for the format, no code tak
   given to the passes. Room 1: 630 pictures, the 533 tiles seen in the game among them; both passes in 6 s on an M6.
 - Seen in the game at internal resolution 4x (2026-12-28): the 533 tiles drawn are replaced, no joint seen between tiles. 2,186,366 of 3,121,670
   textured draws replaced over a whole run from the start (films, menu and fade included), not a count of one screen (C29 still to do).
+- In the launcher: the mod `broken-sword.hd-textures` (off by default) runs the tool before the game and loads the pack. Its loading half was seen in
+  a built program (2026-12-28); making the pack from the launcher itself is to be tried from a kit.

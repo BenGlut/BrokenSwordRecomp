@@ -47,6 +47,13 @@ psxrecomp_add_game_runtime(psx-runtime
 # The game's pointer follows the computer's mouse (package mods/preloaded/packages/broken-sword.mouse).
 target_sources(psx-runtime PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/mods/plugins/brokensword_mouse.c")
 
+# DualPass HD (broken-sword.hd-textures): the backgrounds made from the player's disc by tools/assets/brokensword_hdpack.py, run with the Python
+# that builds the game.
+find_package(Python3 COMPONENTS Interpreter)
+target_sources(psx-runtime PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/mods/plugins/brokensword_hd_textures.cpp")
+set_source_files_properties("${CMAKE_CURRENT_SOURCE_DIR}/mods/plugins/brokensword_hd_textures.cpp" PROPERTIES
+    COMPILE_DEFINITIONS "BROKENSWORD_PYTHON=\"${Python3_EXECUTABLE}\";BROKENSWORD_SOURCE_DIR=\"${CMAKE_CURRENT_SOURCE_DIR}\"")
+
 foreach(_cfg game.toml game_options.toml)
     add_custom_command(TARGET psx-runtime POST_BUILD
         COMMAND ${CMAKE_COMMAND} -E copy_if_different
