@@ -36,6 +36,9 @@ strict = true
 [runtime]
 window_title = "Broken Sword Recompiled"
 memcard_dir = "saves"
+# The program fills its 2 MB with 540 small blocks and leaves under 3 KB: with
+# OpenBIOS's bigger block headers it runs over the kernel and halts at start-up.
+bios_heap = "retail"
 overlay_cache = true
 
 [video]
