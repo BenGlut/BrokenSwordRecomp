@@ -1,0 +1,21 @@
+{
+ "version": "0.1.0",
+ "counter": "applied_draws",
+ "where": "macOS kit of 0.1.0 installed from its zip, HD made by the launcher's switch, Mac mini (M4), OpenGL 4x, hidden window, one session from power on: opening film, new game, first street of Paris, a walk and a talk, the game's panel, the memory card slots",
+ "scenes": {
+  "new game, until the street": [2626400, 2861312],
+  "first street of Paris": [281400, 299370],
+  "walking and talking in the street": [1936798, 2067368],
+  "game panel": [0, 8916],
+  "memory card slots": [0, 7000]
+ },
+ "files": {"looked_at": 50, "with_pictures": 34, "read_by_the_tool": 10},
+ "left_out": [
+  "Characters and objects (sprite frames): the game uploads them with a few lines of leftover memory, so their names cannot be computed from the disc (NOTES.md). In the street this and the pointer are the 5 to 8 % of textured draws that stay as on the disc.",
+  "The game's panel, its memory card screens and its text are not in the pack: 0 % there.",
+  "Rooms 45, 53, 54, 55, 57, 63 and 71 (half width or unusual height) are not read by the tool.",
+  "The 20 films of STREAMS are video, not textures. WARNING.TIM, KEY.RBM, TRAIN.PLX and the pictures of GENERAL.CLU are not read.",
+  "While a screen fades from or to black, its darkened pictures are the original ones."
+ ],
+ "passes": {"both": 44400, "first_only": 0, "original": 0, "why": ""}
+}

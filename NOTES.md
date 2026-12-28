@@ -52,6 +52,11 @@ Files `BESCES-00347<n>` on `bu00:` / `bu10:`, title "Broken Sword <n>"; the game
 
 The main loop (`0x8001150C`) counts VBlanks and waits for a minimum before the next step. The step length is to be measured in the running game.
 
+## Tests of a kit
+
+`tools/run/kit.sh`: `first` (zip to game, save, load), `soak` (30 minutes on the real sound device, muted), `pictures` (stills and HD counts),
+`film` (a take: it builds `build-film` in the mode `quick`, since a player's build refuses to record its sound). `tools/run/launcher_hd.sh` turns HD on.
+
 ## Commands
 
 The disc is read from `ISO/`, which git ignores. Debug port 4388. Start one command only if the one before ended with 0.
@@ -96,8 +101,12 @@ Format facts from ScummVM's Sword1 engine (GPL; read for the format, no code tak
   given to the passes. Room 1: 630 pictures, the 533 tiles seen in the game among them; both passes in 6 s on an M6.
 - Seen in the game at internal resolution 4x (2026-12-28): the 533 tiles drawn are replaced, no joint seen between tiles. 2,186,366 of 3,121,670
   textured draws replaced over a whole run from the start (films, menu and fade included), not a count of one screen (C29 still to do).
-- In the launcher: the mod `broken-sword.hd-textures` (off by default) runs the tool before the game and loads the pack. Its loading half was seen in
-  a built program (2026-12-28); making the pack from the launcher itself is to be tried from a kit.
+- In the launcher: the mod `broken-sword.hd-textures` (off by default) runs the tool before the game and loads the pack. Tried from the 0.1.0 kit
+  (2026-12-28, M4): switch on, progress bar, PLAY in the same launcher; 44,400 pictures, both passes, 417 MB, 2 GB of disk while it is made.
+  Counted in that session: 92 to 94 % of the textured draws of the street are replaced (`docs/hd-coverage.json`); the game's panel and memory card
+  screens are not in the pack.
+- A screenshot at the internal resolution is 640x256 times the scale: the screen shows it as 4:3 (`tools/run/media.py` squares it). The opening films
+  come out black in such a screenshot: take the window's picture for a film.
 
 ### Sprites (characters and objects): not in the pack, and why
 

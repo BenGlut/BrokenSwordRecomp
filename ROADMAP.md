@@ -2,18 +2,18 @@
 
 "Script" means a test script drove the game: no person has played it yet.
 
-## Checked (macOS, Apple Silicon, by script)
+## Checked (0.1.0, macOS, Apple Silicon, by script)
 
-- The intro film, the first scene in Paris with its speech, the pointer and a click that makes George walk.
+- The kit installed from its zip as a new player would: "Generate & rebuild", then PLAY.
+- The intro film, the first scene in Paris with its speech, the mouse: a click walks, looks and talks; the first talk inside the café.
 - A game saved on the memory card, the program closed, the game loaded again at the same place.
-- The computer's mouse in the street and on the buttons of the game's panel.
-- DualPass HD in the first street: backgrounds and scrolling plane, at internal resolution 4x.
+- DualPass HD made by the launcher's switch, both passes, then PLAY in the same launcher.
 
 ## Next
 
-- The kit installed as a new player would, and 30 minutes without a stop with the sound measured.
 - The Windows and Linux kits, installed and started.
 - A person playing, with speakers and a controller.
+- The story after the first street and café.
 
 ## Later
 

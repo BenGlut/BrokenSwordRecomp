@@ -25,6 +25,20 @@
   <a href="https://github.com/BenGlut/BrokenSwordRecomp/releases"><img src="https://img.shields.io/github/downloads/BenGlut/BrokenSwordRecomp/total?color=555" alt="Downloads"></a>
 </p>
 
+<p align="center">
+  <img src="docs/readme/hero.webp" alt="George Stobbart walks across a Paris street, kneels by a fallen parasol and thinks aloud" width="760">
+</p>
+
+<p align="center"><sub>Recorded from this port: internal resolution 4x, DualPass HD on.</sub></p>
+
+<div align="center">
+
+| <img src="docs/readme/start.svg" width="36" height="36" alt=""> | <img src="docs/readme/speed.svg" width="36" height="36" alt=""> | <img src="docs/readme/played.svg" width="36" height="36" alt=""> | <img src="docs/readme/region.svg" width="36" height="36" alt=""> |
+|:---:|:---:|:---:|:---:|
+| **No BIOS to find** | **Original speed** | **Played with your mouse** | **French** |
+
+</div>
+
 **Languages in the game:** 🇫🇷 French (speech and text)
 
 **The disc you need:** *Les Chevaliers de Baphomet*, the French PlayStation version of *Broken Sword: The Shadow of the Templars*, reference
@@ -50,6 +64,7 @@ SCES-00347. The reference is printed on the disc and on its box.
 
 ## Contents
 
+- [What it looks like](#what-it-looks-like)
 - [What works](#what-works)
 - [Play in four steps](#play-in-four-steps)
 - [Controls](#controls)
@@ -57,6 +72,15 @@ SCES-00347. The reference is printed on the disc and on its box.
 - [Troubleshooting](#troubleshooting)
 - For developers: [build from source](#build-from-source), [framework](#framework), [repository layout](#repository-layout)
 - [Credits](#credits), [license](#license) and [legal](#legal)
+
+## What it looks like
+
+| | | |
+|:---:|:---:|:---:|
+| <img src="docs/screenshots/street.jpg" alt="The first street of Paris, after the film"> | <img src="docs/screenshots/speech.jpg" alt="George kneels by the parasol and thinks aloud, his words under him"> | <img src="docs/screenshots/look.jpg" alt="George looks at the bistro that the blast wrecked"> |
+| <img src="docs/screenshots/cafe.jpg" alt="Inside the wrecked café, where an inspector breaks in"> | <img src="docs/screenshots/panel.jpg" alt="The game's panel: save, load, volume and text"> | <img src="docs/screenshots/save.jpg" alt="The slots of the memory card, the first one holding a saved game"> |
+
+<p align="center"><sub>Pictures from this port, with DualPass HD on.</sub></p>
 
 ## What works
 
@@ -122,7 +146,7 @@ sudo apt install build-essential cmake ninja-build pkg-config python3 zlib1g-dev
 
 1. In the folder you unzipped, open **`Broken_Sword`** (`Broken_Sword.exe` on Windows).
 2. In the setup window, click **Browse Disc** and choose your `.cue` file. Leave the BIOS as it is.
-3. Click **Generate & rebuild** and wait while the game is built.
+3. Click **Generate & rebuild** and wait while the game is built: **about 2 minutes** on a Mac mini (M4).
 4. The launcher opens by itself. Click **Confirm BIOS and Disc**, then **▶ PLAY**.
 
 A long black screen at the start of the intro film is normal: the disc's first pictures are black.
@@ -158,11 +182,12 @@ Every key can be changed in the launcher's **Controller** page.
 
 **DualPass HD (textures from your disc)** makes the backgrounds of the game's screens, and the planes that scroll behind them, 4 times
 larger, on your computer, from your own disc. No artwork is downloaded or included. In the launcher, open **Mods**, turn the switch on,
-press **▶ PLAY** and wait for the progress bar. The pack is made once.
+press **▶ PLAY** and wait for the progress bar. The pack is made once: it took under 4 minutes on a Mac mini (M4) and takes about 420 MB
+(2 GB while it is made).
 
 The first pass cleans up and rounds the outlines, the second is an AI (Real-ESRGAN, about 50 MB downloaded once). It needs the OpenGL
-renderer and, for the second pass, a graphics card with Vulkan or Metal; without one you get the first pass alone. Characters, objects,
-menus and some screens of half width stay as on the disc.
+renderer and, for the second pass, a graphics card with Vulkan or Metal; without one you get the first pass alone. Characters, the things
+in front of the scene, menus, films and seven screens of half width or unusual height stay as on the disc.
 
 ## Troubleshooting
 
