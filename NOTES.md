@@ -98,3 +98,13 @@ Format facts from ScummVM's Sword1 engine (GPL; read for the format, no code tak
   textured draws replaced over a whole run from the start (films, menu and fade included), not a count of one screen (C29 still to do).
 - In the launcher: the mod `broken-sword.hd-textures` (off by default) runs the tool before the game and loads the pack. Its loading half was seen in
   a built program (2026-12-28); making the pack from the launcher itself is to be tried from a kit.
+
+### Sprites (characters and objects): not in the pack, and why
+
+- `Sprite` resources: the 20-byte resource header, a frame count, an offset for each frame; a frame is `JIM `/`RLE7`/`RLE0`/`NONE`, packed size, width,
+  height, two offsets. A `JIM ` frame is compressed like a tile and holds every other line (width x height/2 bytes).
+- The game uploads a frame into a rectangle whose height is rounded up: 1 to 4 lines under the picture hold what was in memory before. The engine names
+  a texture by the whole rectangle it received, so such a name cannot be computed from the disc. Measured in the Paris street (2026-12-28): of 106
+  sprite textures dumped, only the 8 without extra lines match a frame of the disc; zeros, the last line or the first lines in the extra ones match none.
+- A pack with 8 frames of an animation in HD and the others original would flicker: sprites are left out. What would change it: the engine matching an
+  upload on the lines that are drawn.
