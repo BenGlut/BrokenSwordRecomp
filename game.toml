@@ -44,6 +44,8 @@ aspect_ratio = "4:3"
 
 [controller]
 default_mode = "digital"
+# The program reads the PlayStation Mouse (id 0x12, checked in 0x80031858) on either port, each frame, beside a pad (id 0x41) on the other.
+special_devices = ["mouse"]
 
 # Online mount gate: digests + track count + optional TOC fingerprint
 # (see docs/NETPLAY.md).
