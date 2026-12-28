@@ -9,8 +9,7 @@ from steps import *
 
 if len(sys.argv) < 2: sys.exit(__doc__)
 MINUTES = float(sys.argv[1]); random.seed(1996)
-with open(shot('window'), 'rb') as f: head = f.read(24)
-WINDOW = int.from_bytes(head[16:20], 'big'), int.from_bytes(head[20:24], 'big')
+WINDOW = window_size(); print('window:', WINDOW)
 
 def mouse(x, y, click):
     """x, y in the screen's numbers (640x480); without a click the mouse only moves (a wheel step)."""
@@ -34,7 +33,7 @@ h0 = host(); c0 = cpu(); t0 = last = time.time(); f1 = frame(); s0 = s1 = sound(
 tried = {'left': [0, 0], 'right': [0, 0]}                                        # clicks in the bar of a talk's icons: [made, then words heard]
 while time.time() - t0 < MINUTES * 60:
     if random.random() < 0.25:                                              # the icons of a talk, at the bottom: without them a talk never ends
-        x, button = random.choice((40, 80, 120, 160, 200)), random.choice(('left', 'right'))
+        x, button = random.choice((42, 80, 118, 156, 194)), random.choice(('left', 'right'))
         mouse(x, 456, False); time.sleep(1); m = made()
         if button == 'left': mouse(x, 456, True)
         else: press('CIRCLE', hold=12, after=20)                            # the pad's Circle: the same as the mouse's right button for the game

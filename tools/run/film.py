@@ -4,7 +4,7 @@
 The inputs are the SCENE below, so they are the same twice: a save state is taken, the scene is played picture by picture, the state is loaded again
 and the scene is played at a stretch for the sound. PSX_INTERNAL_RESOLUTION=4x gives pictures at four times the console's size."""
 import os, sys, time
-from dbg import call, picture
+from dbg import call, picture, window_size
 W = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
 if len(sys.argv) < 2: sys.exit(__doc__)
 OUT = os.path.abspath(sys.argv[1]); os.makedirs(f'{OUT}/frames', exist_ok=True); CIRCLE = 0xFFFF & ~(1 << 13)
@@ -59,9 +59,7 @@ def play(pictures):
     b = call('audio_wav', path=f'{OUT}/one.wav', tap=0, start=-1, count=1)['tap_total']
     return a, b
 
-probe = f'{OUT}/window.png'; picture(probe); time.sleep(1)
-with open(probe, 'rb') as f: head = f.read(24)
-WINDOW = int.from_bytes(head[16:20], 'big'), int.from_bytes(head[20:24], 'big'); os.remove(probe)
+WINDOW = window_size()
 events, total = plan()
 r = call('pause')
 if not r.get('ok'): fail(f'{r} (PSX_X_DEBUG_PAUSE=1 is missing)')

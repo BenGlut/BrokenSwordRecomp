@@ -26,6 +26,10 @@ def picture(path):
     if not call('present_shot', path=path).get('ok'):
         r = call('screenshot_file', path=path)
         if not r.get('ok'): raise SystemExit(f'FAILED: no picture: {r}')
+def window_size():                          # in the units host_mouse takes: a picture of the window is twice as big on a Retina screen
+    v = call('video_info'); w, h = v.get('window_w', 0), v.get('window_h', 0)
+    if not (w and h): sys.exit(f'FAILED: window size: {v}')
+    return w, h
 if __name__ == '__main__':
     kw = {}
     for a in sys.argv[2:]:

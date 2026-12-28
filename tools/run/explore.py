@@ -6,10 +6,9 @@ import json, struct, sys, time
 from steps import *
 window = None
 counts, last = {}, [0, 0]                      # n:name: the textured draws since the last n:, [in HD, all] (docs/hd-coverage.json)
-def to_window(x, y):                                                        # the screen's numbers to window units: a picture says how big the window is
+def to_window(x, y):                                                        # the screen's numbers to window units
     global window
-    if not window:
-        with open(shot('window'), 'rb') as f: window = struct.unpack('>II', f.read(24)[16:])
+    if not window: window = window_size()
     return x * window[0] // 640, y * window[1] // 480
 def sound():
     s = call('audio_stats'); v = call('spu_voices'); say('audio', json.dumps(s)[:900]); say('voices', json.dumps(v)[:900])
