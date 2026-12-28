@@ -1,6 +1,8 @@
 #!/bin/bash
 # kit.sh first <kit.zip> <new folder>   the macOS kit as a new player gets it, by clicks in its windows: unzip, open, "Generate & rebuild",
 #                                       "Confirm BIOS and Disc", PLAY; skip to the street, save on the memory card, quit, open again, PLAY, load.
+# kit.sh soak <set up kit folder> [30]    the 30 minutes of a release on that kit: tools/run/soak.py.
+# kit.sh film <set up kit folder> <take folder>   a take of the first street at 4x: tools/run/film.py.
 # Taken from Spyro's tools/run/kit.sh (correct a fault there too). The disc is given with --disc at the first opening: the system's file window cannot
 # be scripted. Window hidden (SHOW=1: shown). Pictures in logs/kit. Heavy: through the queue (shared/pool.py).
 source "$(dirname "$0")/env.sh"; MODE="$1"; L="$W/logs/kit"; CUE="$W/$(ls ISO/*.cue | head -1)"; mkdir -p "$L" logs/shots
@@ -15,7 +17,7 @@ HIDE="LNG_TEST_HIDDEN=1 PSX_HIDDEN_WINDOW=1"; [ -n "${SHOW:-}" ] && HIDE=""
 open_kit() {                       # open_kit <name> <seconds to wait> <launcher script> [arguments]: what a player's double click does
   local name="$1" limit="$2" script="$3" t; shift 3; free_port; t=$(date +%s); rm -f "$L/$name"-*.png
   ( cd "$K" && exec env -i HOME="$HOME" USER="$USER" TERM=xterm TMPDIR="${TMPDIR:-/tmp}" PSX_VSYNC=0 $HIDE \
-      PSX_DEBUG_SERVER=1 PSX_X_INPUT_INJECT_FULL=1 SDL_AUDIO_DRIVER=dummy SDL_AUDIODRIVER=dummy LNG_SCRIPT="$script" \
+      PSX_DEBUG_SERVER=1 PSX_X_INPUT_INJECT_FULL=1 SDL_AUDIO_DRIVER=dummy SDL_AUDIODRIVER=dummy ${KIT_ENV:-} LNG_SCRIPT="$script" \
       zsh -lc '[ -n "$1" ] && PATH="$1:$PATH"; shift; exec ./Broken_Sword "$@"' kit "${KIT_PATH:-}" "$@" ) > "$L/$name.log" 2>&1 & R=$!
   while [ $(( $(date +%s) - t )) -lt "$limit" ]; do
     sleep 2
@@ -59,9 +61,19 @@ first)
   route load $TO_STREET pSELECT w4 O:155,275 H:155,275 w3 O:230,245 H:230,245 w30 s:slots O:240,98 H:240,98 w3 O:134,382 H:134,382 w3 \
     s:ask O:270,246 H:270,246 w30 s:loaded a d:dispatch_stats; stop
   echo "KIT FIRST DONE: look at the pictures of logs/kit" ;;
+soak)                                           # soak <set up kit folder> <minutes>: PLAY in the launcher, a new game to the first street, then soak.py
+  K="$(cd "$2" && pwd)" && own_port || exit 1
+  open_kit soak 120 "$(play soak)"
+  route soak $TO_STREET; rm -rf logs/shots; mkdir -p logs/shots
+  "$PY" tools/run/soak.py "${3:-30}" > "$L/soak-run.log" 2>&1; rc=$?; rm -rf "$L/soak-shots"; cp -R logs/shots "$L/soak-shots"; stop
+  tail -20 "$L/soak-run.log" | cut -c1-250; exit $rc ;;
+film)                                           # film <set up kit folder> <take folder>: PLAY, a new game to the first street, tools/run/film.py
+  K="$(cd "$2" && pwd)" && own_port || exit 1
+  KIT_ENV="PSX_X_DEBUG_PAUSE=1 PSX_INTERNAL_RESOLUTION=4x"; open_kit film 120 "$(play film)"
+  route film $TO_STREET; "$PY" tools/run/film.py "$3" > "$L/film-run.log" 2>&1; rc=$?; stop; tail -8 "$L/film-run.log" | cut -c1-250; exit $rc ;;
 click)                                          # click <set up kit folder>: does a click of the mouse reach the game started by the launcher?
   K="$(cd "$2" && pwd)" && own_port || exit 1
   open_kit click 120 "$(play click)" --disc "$CUE"
   route click $TO_STREET pSELECT w4 d:menu_host H:155,275 w10 s:clicked d:menu_host; stop; grep -E "menu_host" "$L/route-click.log" | cut -c1-400 ;;
-*) sed -n 2,6p "$0"; exit 2 ;;
+*) sed -n 2,8p "$0"; exit 2 ;;
 esac
