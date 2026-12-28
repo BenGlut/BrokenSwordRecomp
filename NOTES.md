@@ -88,7 +88,9 @@ Format facts from ScummVM's Sword1 engine (GPL; read for the format, no code tak
   `(v - 3) / 2`, a black colour other than colour 0 is 1. Room 1: 637 tiles, 533 seen in the game, all 533 named the same from the disc
   (`tools/study/check_tiles.py`). So the pack of the backgrounds can be made from the disc: enlarge each room as one picture, cut it into its tiles.
 - Fades make 16 darker palettes of every tile (17 names a tile in the dumps); what the pack does about them is open.
-- The other 273 of the 806 pictures drawn there are not background tiles (foreground layers, parallax, sprites): formats not read yet.
+- A parallax plane (`PARA`) is read too (`brokensword_disc.parallax()`): in that street its 167 tiles are every other 16x16 picture drawn, named as
+  the engine names them. What is left there are the sprites (characters and objects, larger pictures): not read yet.
+- All rooms (backgrounds only, 2026-12-28): 42,869 pictures, both passes in 3 minutes on an M6, 406 MB.
 - Draws of that street: textured 16x16 sprites (`0x65`), a few textured quads (`0x2D`).
 - `tools/assets/brokensword_hdpack.py` makes the pack of the backgrounds with the shared `dualpass.py`: one picture a tile, its 8 neighbouring dots
   given to the passes. Room 1: 630 pictures, the 533 tiles seen in the game among them; both passes in 6 s on an M6.

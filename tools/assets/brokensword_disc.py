@@ -1,4 +1,4 @@
-"""brokensword_disc.py: the rooms' background tiles of Broken Sword (SCES-00347), read from the player's own disc. Python 3, standard library only.
+"""brokensword_disc.py: the rooms' background and parallax tiles of Broken Sword (SCES-00347), read from the player's own disc. Python 3, standard library only.
 
 SWORDRES.RIF indexes the *.CLU resource files; SCES_003.47 holds the room table (52 bytes a room: layers, width, height, grid width, then 4 layer,
 3 grid, 2 palette and 2 parallax resource ids). A PlayStation background is 16x16 tiles of 8-bit indices at half height, each tile compressed.
@@ -58,6 +58,18 @@ class Game:
         except (IndexError, struct.error): return None                     # half width and tall rooms
         return cols, rows, ts, clut(*(self.resource(p) for p in r['palette']))
 
+    def pictures(self, n):
+        """[(columns, rows, {(column, row): tile})] of a room, the background first and then its parallax planes, and the room's 256 words"""
+        found = self.background(n)
+        if not found: return [], None
+        cols, rows, ts, words = found
+        out = [(cols, rows, {(i % cols, i // cols): t for i, t in enumerate(ts)})]
+        for res in self.room(n)['parallax']:
+            if res in self.found:
+                try: out.append(parallax(self.resource(res)))
+                except (IndexError, struct.error): pass                     # a form that is not read yet
+        return out, words
+
 def index(d):
     """resource id (cluster+1, group, number) -> (cluster name, offset, length), from SWORDRES.RIF"""
     at = 0
@@ -93,6 +105,17 @@ def tiles(data, width, height):
     out = [hif(data, o) if data[:4] == b'PMOC' else data[o:o + 256] for o in offsets]
     if any(len(t) != 256 for t in out): raise IndexError('not a background of tiles')
     return cols, rows, out
+
+def parallax(d):
+    """(columns, rows, {(column, row): tile}) of a parallax plane: "PARA", the size, then columns, rows and tile count at 10, a column and a row
+    byte for each tile, an offset for each, and the compressed tiles (offsets from their start); only the cells that show something have a tile,
+    and a tile may stand outside the grid (99, 99)"""
+    if d[:4] != b'PARA': raise IndexError('not a parallax plane')
+    cols, rows, n = struct.unpack_from('<3H', d, 10)
+    offsets = struct.unpack_from(f'<{n}I', d, 16 + 2 * n)
+    cells = {(d[16 + 2 * i], d[17 + 2 * i]): hif(d, 16 + 6 * n + o) for i, o in enumerate(offsets)}
+    if any(len(t) != 256 for t in cells.values()): raise IndexError('not a parallax plane')
+    return cols, rows, cells
 
 def clut(a, b):
     """the 256 video memory words the game writes for a room's palettes, at full light: the first 184 colours from one resource, the rest from
