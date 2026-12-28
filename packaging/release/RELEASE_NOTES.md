@@ -15,6 +15,6 @@ picture, sound or BIOS of Sony is in it.
 | Kit set up from the zip and a disc | yes, about 2 minutes on a Mac mini (M4) | not tested | not tested |
 | New game to the first street, mouse, save, load after a restart | yes | not tested | not tested |
 | HD switch: both passes, then PLAY in the same launcher | yes | not tested | not tested |
-| 20 minutes at full speed, no sound gap | TO CHECK | not tested | not tested |
+| 20 minutes at full speed, no sound gap | yes | not tested | not tested |
 
 **No person has played it yet**: scripts did, on a Mac. The sound was measured, not judged by ear.

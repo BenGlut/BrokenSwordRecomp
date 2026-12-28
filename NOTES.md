@@ -57,6 +57,10 @@ The main loop (`0x8001150C`) counts VBlanks and waits for a minimum before the n
 `tools/run/kit.sh`: `first` (zip to game, save, load), `soak` (20 minutes on the real sound device, muted), `pictures` (stills and HD counts),
 `film` (a take: it builds `build-film` in the mode `quick`, since a player's build refuses to record its sound). `tools/run/launcher_hd.sh` turns HD on.
 
+The scripts' mouse: `host_mouse` takes window points, and a picture of the window can be twice as big (a Retina screen, seen on BB8 on one day and not
+the day before), so they ask `video_info` for the size. With doubled places every click landed under a talk's icons and the long test sat in the café.
+The icons are at y = 456 of 640x480, the first at x = 42, then every 38; a left click and the pad's Circle were both followed by speech there.
+
 ## Commands
 
 The disc is read from `ISO/`, which git ignores. Debug port 4388. Start one command only if the one before ended with 0.
