@@ -1,0 +1,34 @@
+#!/usr/bin/env python3
+"""explore.py step...: walk through the running game by hand and keep a picture and the engine's figures at each place.
+  w12 wait 12 s    pSTART press, held 20 pictures (pSTART@2: second port)    s:name picture    f:name a picture every 2 s for 20 s    a sound figures    g video mode
+  v:name the video memory's picture    m:x,y put the game's cursor there    r:addr,words read the memory    d:command[,key=value] ask the debug server    h:x,y the computer's mouse goes there (window units) and left clicks"""
+import json, sys, time
+from steps import *
+def sound():
+    s = call('audio_stats'); v = call('spu_voices'); say('audio', json.dumps(s)[:900]); say('voices', json.dumps(v)[:900])
+for step in sys.argv[1:]:
+    if step[0] == 'w': time.sleep(float(step[1:]))
+    elif step[0] == 'p':
+        k, _, port = step[1:].partition('@'); press(k, port=int(port or 1), hold=20)
+    elif step.startswith('s:'):
+        try: say('shot', shot(step[2:]))
+        except SystemExit as e:                                         # the game shows nothing new: say whether it runs, keep its video memory
+            a = frame(); time.sleep(2); say(e, 'frames in 2 s:', frame() - a, call('screenshot_file', path=f'{OUT}/v-{step[2:]}.png'))
+    elif step.startswith('f:'):
+        for i in range(10):
+            shot(f'{step[2:]}-{i}'); say(step[2:], i, json.dumps(call('fmv_state'))[:300]); time.sleep(2)
+    elif step == 'a': sound()
+    elif step.startswith('v:'): say('vram', json.dumps(call('screenshot_file', path=f'{OUT}/v-{step[2:]}.png')))
+    elif step.startswith('m:'):
+        for a, value in zip((0x800670C8, 0x800670CA), map(int, step[2:].split(','))):      # the screen's numbers
+            for i in range(2): call('write_ram', addr=hex(a + i), val=hex(value >> 8 * i & 255))
+        frames(4); say('cursor', u32(0x80067454), u32(0x8006745C))
+    elif step.startswith('h:'):
+        x, y = map(int, step[2:].split(',')); say('mouse', call('host_mouse', x=x, y=y)); frames(8); say('pointer', u32(0x80067454 + 4), u32(0x8006745C + 4))
+    elif step.startswith('r:'):
+        a, n = step[2:].split(','); say(a, [hex(u32(int(a, 16) + 4 * i)) for i in range(int(n))])
+    elif step.startswith('d:'):                                             # any debug command: d:name,key=value
+        name, *args = step[2:].split(','); say(name, json.dumps(call(name, **{k: int(v, 0) for k, v in (a.split('=') for a in args)}))[:4000])
+    elif step == 'g': say(json.dumps(call('gpu_state'))[:900])
+    else: sys.exit(f'unknown step {step}')
+say('done', call('dispatch_stats'))

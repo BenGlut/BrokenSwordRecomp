@@ -52,11 +52,23 @@ The main loop (`0x8001150C`) counts VBlanks and waits for a minimum before the n
 
 ## Commands
 
-Heavy jobs go one at a time through `tools/heavy_lock.sh`. Debug port 4388. The disc is read from `ISO/`, which git ignores.
-Start one only if the one before ended with 0.
+The disc is read from `ISO/`, which git ignores. Debug port 4388. Start one command only if the one before ended with 0.
 
 ```bash
-tools/heavy_lock.sh brokensword-gen tools/run/generate.sh
-tools/heavy_lock.sh brokensword-build tools/run/build.sh
-tools/heavy_lock.sh brokensword-first tools/run/run.sh build-release tools/run/first_run.py
+tools/run/generate.sh
+tools/run/build.sh
+tools/run/run.sh build-release tools/run/first_run.py
+tools/run/run.sh build-release tools/run/explore.py w40 pSTART w4 pCROSS w4 pSTART w4 pCROSS w45 s:scene
 ```
+
+## Seen in the running game (2026-12-28)
+
+- Start-up crash (SYSCALL with no handler at 0xC4) with OpenBIOS: the program takes 0x143400 bytes, then 540 small blocks, and ends under 3 KB below its
+  stack. OpenBIOS's block headers are bigger than the retail kernel's one word, so the heap ran over the kernel. Fixed by `[runtime] bios_heap = "retail"`.
+- The first 225 pictures of the intro film (STREAMS/E_INTRO1.STR) are black on the disc: a long black screen there is normal.
+- Cursor: the game keeps it in screen units (640x480) at 0x800670C8 (x) and 0x800670CA (y); each port has half of it at 0x80067454/0x8006745C + 4*port.
+  A test moves the cursor by writing the first two.
+- Pad: Square clicks, Circle is the second click, Triangle sends the cursor to the top of the screen, Cross to the bottom.
+- SELECT opens the panel (save, load, restart, delete, volume, text). Reading a memory card takes about 20 s: the slot list comes after it.
+- Saving works: SELECT, "Sauvegarder", card 1, a slot, "Sauvegarder", "OK" writes `BESCES-003471` (one block). After a restart, "Recharger" brings George
+  back to the same place (2026-12-28, engine with the retail heap, OpenBIOS).
