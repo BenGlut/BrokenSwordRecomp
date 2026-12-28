@@ -75,8 +75,9 @@ film)                                           # film <set up kit folder> <take
 pictures)                                       # pictures <set up kit folder>: the stills of the README, at 4x, to logs/kit/pictures
   K="$(cd "$2" && pwd)" && own_port || exit 1
   KIT_ENV="PSX_INTERNAL_RESOLUTION=4x"; open_kit pictures 120 "$(play pictures)"
-  route pictures w30 x:film w10 pSTART w3 x:after-film pCROSS w4 pSTART w4 pCROSS w45 x:street O:366,320 H:366,320 w3 x:walk w6 x:talk \
-    pSELECT w4 x:panel O:155,241 H:155,241 w3 O:230,245 H:230,245 w30 x:slots d:dispatch_stats; stop ;;
+  route pictures w30 x:film w10 pSTART w3 x:after-film pCROSS w4 pSTART w4 pCROSS w45 n:new-game x:street w4 n:street O:366,320 H:366,320 w3 x:walk w6 x:talk w25 \
+    n:walk-and-talk pSELECT w6 x:panel n:to-panel w4 n:panel O:155,241 H:155,241 w3 O:230,245 H:230,245 w30 x:slots n:to-slots w4 n:save-slots d:hd_textures d:dispatch_stats
+  stop ;;
 click)                                          # click <set up kit folder>: does a click of the mouse reach the game started by the launcher?
   K="$(cd "$2" && pwd)" && own_port || exit 1
   open_kit click 120 "$(play click)" --disc "$CUE"

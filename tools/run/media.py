@@ -8,7 +8,10 @@ Needs a Python with Pillow (python3.13 of Homebrew has it)."""
 import os, subprocess, sys
 from PIL import Image
 W = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
-def frame(take, i): return Image.open(f'{take}/frames/f{i:04d}.png').convert('RGB')
+def frame(take, i):
+    im = Image.open(f'{take}/frames/f{i:04d}.png').convert('RGB')
+    return im if im.width * 3 == im.height * 4 else square(im)
+def square(im): return im.resize((im.width // 2, im.width * 3 // 8), Image.LANCZOS)      # 640x256 drawn dots shown as 4:3
 def count(take): return len([f for f in os.listdir(f'{take}/frames') if f.startswith('f') and f.endswith('.png')])
 a = sys.argv[1:]
 if len(a) >= 2 and a[0] == 'sheet':
@@ -25,10 +28,10 @@ elif len(a) >= 3 and a[0] == 'hero':
     out[0].save(p, save_all=True, append_images=out[1:], duration=40, loop=0, quality=70, method=4); print(p, os.path.getsize(p) // 1024, 'KB')
 elif len(a) == 3 and a[0] == 'still':
     im = Image.open(a[1]).convert('RGB'); os.makedirs(f'{W}/docs/screenshots', exist_ok=True); p = f'{W}/docs/screenshots/{a[2]}.jpg'
-    im.resize((960, round(960 * im.height / im.width)), Image.LANCZOS).save(p, quality=86); print(p, os.path.getsize(p) // 1024, 'KB')
+    im.resize((960, 720), Image.LANCZOS).save(p, quality=86); print(p, os.path.getsize(p) // 1024, 'KB')
 elif len(a) == 2 and a[0] == 'mp4':
     take = a[1]
     subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-framerate', '50', '-i', f'{take}/frames/f%04d.png', '-i', f'{take}/sound.wav',
-                    '-vf', 'scale=1280:-2:flags=lanczos', '-c:v', 'libx264', '-crf', '17', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k', '-shortest', f'{take}/take.mp4'], check=True)
+                    '-vf', 'scale=1280:960:flags=lanczos,setsar=1', '-c:v', 'libx264', '-crf', '17', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k', '-shortest', f'{take}/take.mp4'], check=True)
     print(f'{take}/take.mp4')
 else: sys.exit(__doc__)
