@@ -113,3 +113,8 @@ Format facts from ScummVM's Sword1 engine (GPL; read for the format, no code tak
 
 - A click on a round button works (seen: "Recharger" at 155,275 in 640x480 numbers opens the memory card choice). As with the PlayStation Mouse, the
   words beside a button do nothing: two earlier tries clicked above the button or on the words.
+- A short click was lost more often than not, with the launcher or without (SKYNET, same day). The game reads the buttons in `0x80031A90`, once a
+  game frame (twice in a row), from a report that changes at every VBlank, and the engine reports a click shorter than a VBlank once: it falls between
+  two reads. `broken-sword.mouse` keeps a press seen at a VBlank, writes it into the report at the game's next read and takes it back at the next
+  VBlank. The VBlank callback runs before the report is rewritten: the first try, which left the bit there, read its own press again and held the
+  button down for ever. A test points first (`O:x,y`), then clicks (`H:x,y`).
