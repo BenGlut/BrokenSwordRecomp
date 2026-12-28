@@ -2,9 +2,9 @@ Broken Sword Recompiled @VERSION@
 
 1. Open Broken_Sword (Broken_Sword.exe on Windows).
 2. In the setup window, click "Browse Disc" and choose the .cue file of your own
-   Broken Sword disc, SCES-00347.
+   disc of Les Chevaliers de Baphomet, the French PlayStation version, SCES-00347.
 3. Click "Generate & rebuild" and wait. The game is built on your computer.
 
 No game disc, game code or retail BIOS is included. OpenBIOS is bundled.
-Your memory cards are inside this folder, in saves or in build-release/saves.
+Your memory cards are inside this folder, in saves or in build-release/saves: keep it when you update.
 What you need and how to install the build tools: README.md.

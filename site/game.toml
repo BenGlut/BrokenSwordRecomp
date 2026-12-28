@@ -6,7 +6,7 @@ year = 1996
 serial = "SCES-00347"
 region = "Europe (PAL)"
 languages = ["fr"]
-summary = "Broken Sword, from your own disc."
+summary = "The point-and-click adventure, from your own French disc, played with your mouse."
 saves = "saves` / `build-release/saves"
 after_build = ["Confirm BIOS and Disc", "PLAY"]
 
@@ -32,13 +32,13 @@ memory = ""
 measured_on = ""
 
 [systems]
-macos = "not tested"
-windows = "not tested"
-linux = "not tested"
+macos = "played by a script"
+windows = "built, not tested"
+linux = "built, not tested"
 
 [[status]]
-area = "The whole game"
-state = "Not tested yet"
+area = "Start of the game"
+state = "The first scene in Paris played by a script; the rest is not tested"
 
 [[known_issues]]
-text = "Not built or played yet."
+text = "No person has played it yet; the sound was not judged by ear."
