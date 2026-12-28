@@ -17,6 +17,8 @@ out_dir = "disc"
 bin_name = "Chevaliers de Baphomet, Les (France).bin"
 cue_name = "Chevaliers de Baphomet, Les (France).cue"
 boot_exe = "SCES_003.47"
+# another pressing of the disc with the same game program is accepted
+known_boot_sha256 = ["768f9952835221a0fced099e6486d9c152af490082edda42562dc1006d01eda6"]
 known_sizes = [511237776]
 known_md5 = [
   "1050469711087cea46de676a3c9314f6",
