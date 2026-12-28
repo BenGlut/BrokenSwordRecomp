@@ -89,6 +89,7 @@ SCES-00347. The reference is printed on the disc and on its box.
 | <img src="docs/readme/i-played.svg" width="24" height="24" alt=""> | **The game** | The intro film and the first scene in Paris, with its speech. The rest of the story is not tested yet |
 | <img src="docs/readme/i-adds.svg" width="24" height="24" alt=""> | **Mouse** | The game's pointer follows your mouse; a click walks, looks and presses the round buttons of the menus |
 | <img src="docs/readme/i-adds.svg" width="24" height="24" alt=""> | **Memory card** | A game was saved, and loaded again after a restart |
+| <img src="docs/readme/i-speed.svg" width="24" height="24" alt=""> | **Speed and sound** | 20 minutes from the first street on a Mac mini (M4): full speed, no gap in the sound (measured, not judged by ear) |
 | <img src="docs/readme/i-region.svg" width="24" height="24" alt=""> | **Languages** | French only: the disc supported is the French one |
 | <img src="docs/readme/i-disc.svg" width="24" height="24" alt=""> | **BIOS** | None to find: the free OpenBIOS is built in |
 | <img src="docs/readme/i-adds.svg" width="24" height="24" alt=""> | **HD textures** | Off until you turn them on: [made on your computer from your own disc](#hd-textures) |
