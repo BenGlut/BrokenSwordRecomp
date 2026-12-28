@@ -10,7 +10,7 @@ if len(sys.argv) < 2: sys.exit(__doc__)
 OUT = os.path.abspath(sys.argv[1]); os.makedirs(f'{OUT}/frames', exist_ok=True); CIRCLE = 0xFFFF & ~(1 << 13)
 # (seconds of waiting, what, x, y): 'go' moves the pointer there and clicks (walk, use, talk), 'look' moves it there and gives the second click,
 # 'wait' only waits. x, y in the screen's numbers (640x480).
-SCENE = [(1.5, 'look', 470, 240), (5.5, 'go', 366, 320), (5.0, 'look', 100, 220), (5.5, 'go', 233, 280), (4.0, 'go', 470, 300), (3.0, 'wait', 0, 0)]
+SCENE = [(1.5, 'look', 470, 240), (6.0, 'go', 366, 320), (6.0, 'look', 100, 220), (6.5, 'go', 233, 280), (5.0, 'go', 470, 300), (4.0, 'wait', 0, 0)]
 MOVE = 30                                     # pictures the pointer takes to reach its next place
 
 def fail(why): sys.exit('FAILED: ' + why)

@@ -3,6 +3,7 @@
 #                                       "Confirm BIOS and Disc", PLAY; skip to the street, save on the memory card, quit, open again, PLAY, load.
 # kit.sh soak <set up kit folder> [30]    the 30 minutes of a release on that kit: tools/run/soak.py.
 # kit.sh film <set up kit folder> <take folder>   a take of the first street at 4x: tools/run/film.py.
+# kit.sh pictures <set up kit folder>   the stills of the README, at 4x.
 # Taken from Spyro's tools/run/kit.sh (correct a fault there too). The disc is given with --disc at the first opening: the system's file window cannot
 # be scripted. Window hidden (SHOW=1: shown). Pictures in logs/kit. Heavy: through the queue (shared/pool.py).
 source "$(dirname "$0")/env.sh"; MODE="$1"; L="$W/logs/kit"; CUE="$W/$(ls ISO/*.cue | head -1)"; mkdir -p "$L" logs/shots
@@ -71,9 +72,14 @@ film)                                           # film <set up kit folder> <take
   K="$(cd "$2" && pwd)" && own_port || exit 1
   KIT_ENV="PSX_X_DEBUG_PAUSE=1 PSX_INTERNAL_RESOLUTION=4x"; open_kit film 120 "$(play film)"
   route film $TO_STREET; "$PY" tools/run/film.py "$3" > "$L/film-run.log" 2>&1; rc=$?; stop; tail -8 "$L/film-run.log" | cut -c1-250; exit $rc ;;
+pictures)                                       # pictures <set up kit folder>: the stills of the README, at 4x, to logs/kit/pictures
+  K="$(cd "$2" && pwd)" && own_port || exit 1
+  KIT_ENV="PSX_INTERNAL_RESOLUTION=4x"; open_kit pictures 120 "$(play pictures)"
+  route pictures w30 x:film w10 pSTART w3 x:after-film pCROSS w4 pSTART w4 pCROSS w45 x:street O:366,320 H:366,320 w3 x:walk w6 x:talk \
+    pSELECT w4 x:panel O:155,241 H:155,241 w3 O:230,245 H:230,245 w30 x:slots d:dispatch_stats; stop ;;
 click)                                          # click <set up kit folder>: does a click of the mouse reach the game started by the launcher?
   K="$(cd "$2" && pwd)" && own_port || exit 1
   open_kit click 120 "$(play click)" --disc "$CUE"
   route click $TO_STREET pSELECT w4 d:menu_host H:155,275 w10 s:clicked d:menu_host; stop; grep -E "menu_host" "$L/route-click.log" | cut -c1-400 ;;
-*) sed -n 2,8p "$0"; exit 2 ;;
+*) sed -n 2,9p "$0"; exit 2 ;;
 esac
