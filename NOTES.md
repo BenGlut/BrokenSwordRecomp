@@ -91,4 +91,6 @@ Format facts from ScummVM's Sword1 engine (GPL; read for the format, no code tak
 - The other 273 of the 806 pictures drawn there are not background tiles (foreground layers, parallax, sprites): formats not read yet.
 - Draws of that street: textured 16x16 sprites (`0x65`), a few textured quads (`0x2D`).
 - `tools/assets/brokensword_hdpack.py` makes the pack of the backgrounds with the shared `dualpass.py`: one picture a tile, its 8 neighbouring dots
-  given to the passes. Room 1: 630 pictures, the 533 tiles seen in the game among them. Not tried in the game yet.
+  given to the passes. Room 1: 630 pictures, the 533 tiles seen in the game among them; both passes in 6 s on an M6.
+- Seen in the game at internal resolution 4x (2026-12-28): the 533 tiles drawn are replaced, no joint seen between tiles. 2,186,366 of 3,121,670
+  textured draws replaced over a whole run from the start (films, menu and fade included), not a count of one screen (C29 still to do).
