@@ -108,3 +108,8 @@ Format facts from ScummVM's Sword1 engine (GPL; read for the format, no code tak
   sprite textures dumped, only the 8 without extra lines match a frame of the disc; zeros, the last line or the first lines in the extra ones match none.
 - A pack with 8 frames of an animation in HD and the others original would flicker: sprites are left out. What would change it: the engine matching an
   upload on the lines that are drawn.
+
+### The computer's mouse in the SELECT panel (SKYNET, 2026-12-28)
+
+- A click on a round button works (seen: "Recharger" at 155,275 in 640x480 numbers opens the memory card choice). As with the PlayStation Mouse, the
+  words beside a button do nothing: two earlier tries clicked above the button or on the words.
