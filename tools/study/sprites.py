@@ -18,8 +18,9 @@ def watch(name, pictures):
     uploads, draws, ops = collections.Counter(), collections.Counter(), collections.Counter(); e1 = 0
     for i in range(pictures):
         ok('step', frames=2, wait=True)
-        frame = ok('frame')['frame']
-        for e in ok('gpu_frame_dump', frame=frame - 1, count=8192)['entries']:
+        span = ok('gpu_ring_stats'); newest = span['newest_frame']
+        if not i: print(name, 'GP0 ring', span)
+        for e in ok('gpu_frame_dump', frame=newest - 1, count=8192)['entries'] + ok('gpu_frame_dump', frame=newest - 2, count=8192)['entries']:
             op = int(e['op'], 16); w = [int(v, 16) for v in e['w']]; ops[e['op']] += 1
             if op == 0xA0: uploads[(w[1] & 0xFFFF, w[1] >> 16, w[2] & 0xFFFF, w[2] >> 16)] += 1
             elif op == 0xE1: e1 = w[0] & 0xFFFFFF
