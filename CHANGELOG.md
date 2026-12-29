@@ -4,8 +4,8 @@ Newest first. Versions follow `0.MINOR.PATCH`: MINOR for something new for the p
 
 ## 0.2.0 - 2026-12-29
 
-- DualPass HD now also covers what moves in front of the backgrounds: George and the other characters, the objects, the game's buttons and the mouse
-  pointer, 4 times larger.
+- DualPass HD now also covers what moves in front of the backgrounds: George and the other characters, the objects and the mouse pointer, 4 times
+  larger.
 - The HD pack is made again once after the update, before the next start: it takes about 50 minutes on a Mac mini (M4) and about 700 MB.
   Saves and settings stay.
 

@@ -28,7 +28,7 @@ using namespace PSXRecompV4;
 namespace {
 
 constexpr const char* kTool = "brokensword_hdpack.py";
-constexpr int kToolVersion = 3; /* VERSION in brokensword_hdpack.py */
+constexpr int kToolVersion = 4; /* VERSION in brokensword_hdpack.py */
 
 struct Pack {
     bool present = false, ours = false, ai_failed = false;

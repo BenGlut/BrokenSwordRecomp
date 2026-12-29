@@ -403,8 +403,9 @@ class Art:
     follow = 1: the AI's picture too is drawn back to the entries of the palette, so that the sheet's index picture follows every palette (a fade, a
     flash): put may stay empty. follow = 16: the same, for a drawing that takes several palettes of 16, one for each part (the skin of a car):
     px = part * 16 + entry, pal = these palettes one after the other; no dot takes the entry of another part. Not with blend(). Give a palette whose colours differ well: entries that look the same are told apart by the texels around.
-    For a sheet only. kinds: see back(). redraw: the same for one picture a texture, see texture()"""
-    redraw = thin = False; kinds = None
+    For a sheet only. kinds: see back(). redraw: the same for one picture a texture, see texture()
+    close: the palette that the passes see may not be the game's (its index picture is drawn in another one): a dot then only takes an entry of the texels around"""
+    redraw = thin = close = False; kinds = None
     def __init__(self, w, h, px, pal, around=None, m=0, small=False, flat=True, line=None, more=None, follow=0):
         self.w, self.h, self.px, self.pal, self.around, self.m, self.small, self.flat, self.line, self.more, self.follow = w, h, px, pal, around, m, small, flat, line, more, follow
 
@@ -490,6 +491,7 @@ def back(a, rows):
     best = {}; like = {}; kinds = a.kinds; mine = {q: set(u) for q, u in full.items()}; cost = lambda i, c: 2 * (rgb[i][0] - c[0]) ** 2 + 4 * (rgb[i][1] - c[1]) ** 2 + 3 * (rgb[i][2] - c[2]) ** 2
     def find(q, near, c):
         """the nearest colour; one that is not in the texels around must be nearer by 6 levels"""
+        if a.close: return min(((cost(i, c), i) for i in near if i in mine[q]), default=(0, min(near)))[1]
         some = kinds and frozenset(kinds[i] for i in near)
         if (q, some) not in like: like[q, some] = [i for i in full[q] if not some or kinds[i] in some] or (full[q] if void[q] is None else [void[q]])
         one = best.get((q, some, c)) or best.setdefault((q, some, c), min((cost(i, c), i) for i in like[q, some]))

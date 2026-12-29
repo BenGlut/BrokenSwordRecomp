@@ -5,14 +5,14 @@ Python 3, standard library only.
   brokensword_hdpack.py <disc.cue | disc.bin> --out <pack dir> [--ai [<Real-ESRGAN dir>]] [--gpu N] [--jobs N] [--rooms 1,2]
 
 The launcher runs it for you: Mods page, "HD Textures (from your disc)". This is the command line version.
-The rooms' backgrounds and parallax planes, the characters, the objects and the buttons are made 4 times larger. Keep the pack on your machine: it is made from the game's artwork. This tool contains no
+The rooms' backgrounds and parallax planes, the characters, the objects and the pointer are made 4 times larger. Keep the pack on your machine: it is made from the game's artwork. This tool contains no
 game data. The two passes are explained in dualpass.py; pass 2 (--ai) needs a graphics card, pass 1 alone works without one."""
 import collections, os, struct, sys, zlib
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import brokensword_disc as disc
 import dualpass as d
 from xxh3 import xxh3
-VERSION = 3      # raise it when the pictures or the pack's settings change: the launcher then makes the pack again
+VERSION = 4      # raise it when the pictures or the pack's settings change: the launcher then makes the pack again
 # The game writes its tiles one by one into texture pages that are already in use: without this the engine forgets the page's other tiles.
 CONFIG = 'MaxVRAMWriteSplits: 1024\n'
 M = d.PAD        # the neighbours that the passes see around a tile
@@ -22,6 +22,7 @@ LARGEST = d.PAGE // 2 - 2 * d.PAD        # the widest and highest picture that a
 
 class Picture(d.Art):
     """an Art of a sprite picture: what the AI sees around it is worked out when a pass asks, in the pass's own process, not for 25,000 pictures at the start"""
+    close = True      # the colours it is given are those of most rooms: the game may draw it in others
     @property
     def around(self):
         col = [self.pal[v] for v in self.px]; iy, ix = d.around(self.w, self.h, False, False); full = d.filled(col, self.w, self.h)
@@ -47,7 +48,7 @@ def plane_tiles(words, cols, rows, cells, seen, arts, names):
         names.append((name, len(arts), None, False)); arts.append(art)
 
 def sprites(game, rooms, say, arts, names):
-    """one Art for each picture of a sprite or pointer resource: the characters, the objects, the game's buttons and the pointer. Its pack picture holds palette entries, so
+    """one Art for each picture of a sprite or pointer resource: the characters, the objects and the pointer. Its pack picture holds palette entries, so
     one picture serves every room and every fade. The colours that the two passes see are those of most rooms of the resource's cluster."""
     colours = collections.defaultdict(collections.Counter)
     for n in range(disc.FIRST_ROOM, disc.LAST_ROOM + 1):
@@ -63,6 +64,7 @@ def sprites(game, rooms, say, arts, names):
         cluster = game.found[res][0].lower()
         if clusters is not None and cluster not in clusters | {'general'}: continue
         data = game.resource(res)
+        if res >> 16 in (0x400, 0x405): continue      # the fonts and the game's panel have palettes of their own: left as on the disc
         pointer = res >> 16 == 0x401
         if not pointer and data[:6] != b'Sprite': continue
         pal = (colours.get(cluster) or colours[None]).most_common(1)[0][0]

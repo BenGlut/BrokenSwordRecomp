@@ -183,13 +183,13 @@ Every key can be changed in the launcher's **Controller** page.
 ## HD textures
 
 **DualPass HD (textures from your disc)** makes the backgrounds of the game's screens, the planes that scroll behind them, George and the other
-characters, the objects, the game's buttons and the mouse pointer 4 times larger, on your computer, from your own disc. No artwork is downloaded
+characters, the objects, and the mouse pointer 4 times larger, on your computer, from your own disc. No artwork is downloaded
 or included. In the launcher, open **Mods**, turn the switch on, press **▶ PLAY** and wait for the progress bar. The pack is made once: it takes
 about 50 minutes on a Mac mini (M4) and about 700 MB (2 GB or more while it is made). You can cancel: the second pass goes on where it stopped.
 
 The first pass cleans up and rounds the outlines, the second is an AI (Real-ESRGAN, about 50 MB downloaded once). It needs the OpenGL
-renderer and, for the second pass, a graphics card with Vulkan or Metal; without one you get the first pass alone. Words, the save and load
-screens, films and seven screens of half width or unusual height stay as on the disc.
+renderer and, for the second pass, a graphics card with Vulkan or Metal; without one you get the first pass alone. The game's panel, the save and load
+screens, the words, films and seven screens of half width or unusual height stay as on the disc.
 
 ## Troubleshooting
 

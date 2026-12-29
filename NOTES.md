@@ -122,7 +122,10 @@ Format facts from ScummVM's Sword1 engine (GPL; read for the format, no code tak
   `trailing_rows = 8`, and the engine then matches an upload on fewer lines.
 - The game does not shrink George in the processor here: it sends the whole frame and draws it on a smaller quad (84x75 texels on 56x51 in the street).
   Two CPU shrink routines exist (`0x8002A84C`, `0x80031D24`) and did not run in that scene.
-- A frame's picture holds palette entries (`<CRC-32>-index.png`), so one serves every room and fade.
+- A frame's picture holds palette entries (`<CRC-32>-index.png`), so one serves every room and fade. The passes see the colours of the cluster's most
+  common palette, not always the one the game draws with: a dot of the HD picture only takes an entry of the texels around it (`close` in `dualpass.py`).
+  Without that, the AI's dots took entries from all over the palette: noise (the panel and the save screens, 2026-12-29).
+- The fonts (group `0x400`) and the panel (group `0x405`) have palettes of their own: left out of the pack.
 - A player's build keeps no list of drawings: `tools/study/sprite_draws.py` needs `DEBUG_TOOLS=1 tools/run/kit.sh probe`.
 
 ### The computer's mouse in the SELECT panel (SKYNET, 2026-12-28)

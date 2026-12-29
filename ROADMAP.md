@@ -18,5 +18,5 @@
 
 ## Later
 
-- HD for the screens of half width or unusual height, the words and the save and load screens.
+- HD for the screens of half width or unusual height, the words, the game's panel and the save and load screens (palettes of their own).
 - The other discs of the game (other languages).
