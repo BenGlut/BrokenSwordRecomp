@@ -3,6 +3,7 @@
 #                                       "Confirm BIOS and Disc", PLAY; skip to the street, save on the memory card, quit, open again, PLAY, load.
 # kit.sh soak <set up kit folder> [20]    the 20 minutes of a release on that kit: tools/run/soak.py.
 # kit.sh film <set up kit folder> <take folder>   a take of the first street at 4x: tools/run/film.py.
+# kit.sh probe <set up kit folder> <script.py>   a script of tools/study on the game in the first street.
 # kit.sh pictures <set up kit folder>   the stills of the README, at 4x.
 # Taken from Spyro's tools/run/kit.sh (correct a fault there too). The disc is given with --disc at the first opening: the system's file window cannot
 # be scripted. Window hidden (SHOW=1: shown). Pictures in logs/kit. Heavy: through the queue (shared/pool.py).
@@ -71,7 +72,8 @@ soak)                                           # soak <set up kit folder> <minu
   route soak $TO_STREET; rm -rf logs/shots; mkdir -p logs/shots
   "$PY" tools/run/soak.py "${3:-20}" > "$L/soak-run.log" 2>&1; rc=$?; rm -rf "$L/soak-shots"; cp -R logs/shots "$L/soak-shots"; stop
   tail -20 "$L/soak-run.log" | cut -c1-250; exit $rc ;;
-film)                                           # film <set up kit folder> <take folder>: PLAY, a new game to the first street, tools/run/film.py
+film|probe)                                     # film <set up kit folder> <take folder>: PLAY, a new game to the first street, tools/run/film.py
+                                                # probe <set up kit folder> <script.py> [arguments]: the same, then your script (the recording build)
   K="$(cd "$2" && pwd)" && own_port || exit 1
   # a player's build refuses to record its sound (rule C50): the take is made with a second build of the same installed kit, in the mode "quick"
   if [ ! -x "$K/build-film/Broken_Sword" ]; then
@@ -82,7 +84,8 @@ film)                                           # film <set up kit folder> <take
   [ -f "$K/build-film/game.toml" ] || cp "$K/build-release/game.toml" "$K/build-film/"
   K="$K/build-film"; own_port || exit 1
   KIT_ENV="PSX_X_DEBUG_PAUSE=1 PSX_INTERNAL_RESOLUTION=4x"; open_kit film 120 "wait:120;shot:$L/film-1.png;click:483,759;wait:600;shot:$L/film-2.png;click:969,820;wait:54000" --disc "$CUE"
-  route film $TO_STREET; "$PY" tools/run/film.py "$3" > "$L/film-run.log" 2>&1; rc=$?; stop; tail -8 "$L/film-run.log" | cut -c1-250; exit $rc ;;
+  SCRIPT=tools/run/film.py; ARGS=("$3"); [ "$MODE" = probe ] && { SCRIPT="$3"; ARGS=("${@:4}"); }
+  route $MODE $TO_STREET; "$PY" "$SCRIPT" "${ARGS[@]}" > "$L/$MODE-run.log" 2>&1; rc=$?; stop; tail -70 "$L/$MODE-run.log" | cut -c1-250; exit $rc ;;
 pictures)                                       # pictures <set up kit folder>: the stills of the README, at 4x, to logs/kit/pictures
   K="$(cd "$2" && pwd)" && own_port || exit 1
   KIT_ENV="PSX_INTERNAL_RESOLUTION=4x"; open_kit pictures 120 "$(play pictures)"

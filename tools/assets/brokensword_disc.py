@@ -117,6 +117,23 @@ def parallax(d):
     if any(len(t) != 256 for t in cells.values()): raise IndexError('not a parallax plane')
     return cols, rows, cells
 
+def frames(data):
+    """(width, lines, bytes) of each compressed picture of a sprite resource (characters, objects, the game's buttons), as the game sends it to the video
+    memory: one byte a dot, every other line of the screen. A wide one may be stored at half its width. Pictures of the other forms are not read."""
+    if data[:6] != b'Sprite': return
+    for i in range(struct.unpack_from('<I', data, 20)[0]):
+        at = struct.unpack_from('<I', data, 24 + 4 * i)[0]
+        form, _, w, h = struct.unpack_from('<4sIHH', data, at)
+        if form != b'JIM ': continue
+        try: dots = hif(data, at + 16)
+        except IndexError: continue
+        if w < 2 or h < 2: continue
+        if len(dots) < (h // 2 - 4) * w:                                  # less than the height says: half the width, or a form that is not read
+            if w % 4 or abs(len(dots) - w // 2 * (h // 2)) > w: continue
+            w //= 2
+        lines = len(dots) // w
+        if lines and not w % 2: yield w, lines, dots[:lines * w]
+
 def clut(a, b):
     """the 256 video memory words the game writes for a room's palettes, at full light: the first 184 colours from one resource, the rest from
     the second; each 6-bit part is (v - 3) / 2, and a black colour other than colour 0 becomes 1 so that it is not transparent"""

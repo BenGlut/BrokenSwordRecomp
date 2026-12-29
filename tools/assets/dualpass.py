@@ -422,11 +422,12 @@ class Tool:
     shades: 256 bytes, the levels that the AI's pictures keep: fewer take less memory in the game. few: fewer arts than this = not this game
     config: for an engine pack with one picture a texture (replacements/texupload-...): the text of its config.yaml. sheets is then a list of
       (file name, number of the art, palette or None for the art's own, see-through): several names may take one art, each with its palette (see texture() and holes())
+    ini: the text of a Hashes.ini beside the pictures, when some of them are named "<CRC-32>-index.png" (see INDEX)
     thin: pass 1 keeps the thin slanting lines that fade along their way, see thin(). It changes the pictures: look at them, then raise version"""
-    def __init__(self, name, file, version, images, read, doc='', only=None, blend=None, shades=None, few=1, config=None, thin=False):
+    def __init__(self, name, file, version, images, read, doc='', only=None, blend=None, shades=None, few=1, config=None, thin=False, ini=None):
         self.name, self.file, self.version, self.images, self.read, self.doc, self.only, self.blend, self.shades, self.few = name, file, version, images, read, doc, only, blend, shades, few
-        self.short, self.config, self.thin = file.split('_')[0], config, thin
-        self.made, self.ours = ('Hashes.ini', r'[0-9a-f]{8}-([0-9a-f]{8}|index)\.png') if config is None else ('made.txt', r'texupload-.*\.png')
+        self.short, self.config, self.thin, self.ini = file.split('_')[0], config, thin, ini
+        self.made, self.ours = ('Hashes.ini', r'[0-9a-f]{8}-([0-9a-f]{8}|index)\.png') if config is None else ('made.txt', r'texupload-.*\.png|[0-9a-f]{8}-index\.png|Hashes\.ini')
 
 def edge(a):
     """texels around a drawing"""
@@ -645,12 +646,21 @@ def texture_1(job):
     if few: at = {v: n for n, v in enumerate(used)}; big = bytes([at[v] for v in big]); draw = lambda t: big.translate(bytes([t[v] for v in used]).ljust(256, b'\0'))
     else: draw = lambda t: bytes([t[v] for v in big])
     for name, pal, semi in names:
+        if pal == INDEX:                              # the entries themselves; the engine gives them the game's colours of the moment
+            seen = draw({v: 255 if v < 256 and a.pal[v] else 0 for v in used}); alpha = bytes([v if m else 0 for m, v in zip(line, seen)]) if line else seen
+            write_index(os.path.join(out, name), a, draw({v: v if v < 256 else 0 for v in used}), alpha); alphas.append(zlib.compress(alpha, 1)); continue
         look = pal or a.pal; full = filled([look[i] for i in a.px], w, h); tab = {v: look[v] if v < 256 else full[v - 256] for v in used}; alpha = draw({v: 143 if semi and c & 0x8000 else 255 for v, c in tab.items()})
         if line: alpha = bytes([0 if not m else 127 if semi and m == 2 else v for m, v in zip(line, alpha)])
         rgba = bytearray(len(big) * 4); rgba[3::4] = alpha; rgb = {v: c16(c or 0x8000) for v, c in tab.items()}
         for k in range(3): rgba[k::4] = draw({v: c[k] for v, c in rgb.items()})
         write_texture(os.path.join(out, name), a, rgba); alphas.append(zlib.compress(alpha, 1))
     return alphas
+
+INDEX = 'index'       # in place of a palette, for a picture named "<CRC-32 of the upload>-index.png": red = the entry, alpha 0 = nothing there
+
+def write_index(path, a, entries, alpha):
+    rgba = bytearray(b'\0\0\0\xff' * len(entries)); rgba[0::4] = bytes(map(int.__mul__, entries, alpha.translate(b'\0' + b'\1' * 255))); rgba[3::4] = alpha
+    png(path, a.w * 4, a.h * 4, bytes(rgba))
 
 def write_texture(path, a, rgba):
     """a dot that is not seen is black: the engine blends its colour in at the edge"""
@@ -680,6 +690,8 @@ def texture_2(job):
     """pass 2 of a texture in each of its palettes -> how many pictures were written"""
     a, out, names, alphas, rows, shades = job; b = b''.join(rows); n = 0; entries = None
     for (name, pal, _), alpha in zip(names, alphas):
+        if pal == INDEX:
+            entries = entries or back(a, rows); write_index(os.path.join(out, name), a, b''.join(entries), zlib.decompress(alpha)); n += 1; continue
         level = [None] * 3 if pal is None or pal == a.pal else follow(a, pal)
         if level is None:
             if not a.redraw or not told_apart(a, pal): continue
@@ -813,6 +825,8 @@ def untouched(tool, folder):
 def write_ini(tool, folder, passes, failed=False, gpu=None, card=None):
     if tool.config is not None:
         with open(os.path.join(folder, 'config.yaml'), 'w') as f: f.write(tool.config)
+    if tool.ini:
+        with open(os.path.join(folder, tool.images, 'Hashes.ini'), 'w') as f: f.write(tool.ini)
     with open(os.path.join(folder, tool.made), 'w') as f:
         f.write('; %s HD textures, made by %s from your own disc\n; version=%d passes=%d%s gpu=%s\n' % (tool.name, tool.file, tool.version, passes, ' ai=failed' if failed else '', 'auto' if gpu is None else gpu))
         if card: f.write('; pass 2 on: %s\n' % card)

@@ -5,17 +5,29 @@ Python 3, standard library only.
   brokensword_hdpack.py <disc.cue | disc.bin> --out <pack dir> [--ai [<Real-ESRGAN dir>]] [--gpu N] [--jobs N] [--rooms 1,2]
 
 The launcher runs it for you: Mods page, "HD Textures (from your disc)". This is the command line version.
-The rooms' backgrounds and parallax planes are made 4 times larger. Keep the pack on your machine: it is made from the game's artwork. This tool contains no
+The rooms' backgrounds and parallax planes, the characters, the objects and the buttons are made 4 times larger. Keep the pack on your machine: it is made from the game's artwork. This tool contains no
 game data. The two passes are explained in dualpass.py; pass 2 (--ai) needs a graphics card, pass 1 alone works without one."""
-import os, struct, sys
+import collections, os, struct, sys, zlib
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import brokensword_disc as disc
 import dualpass as d
 from xxh3 import xxh3
-VERSION = 1      # raise it when the pictures or the pack's settings change: the launcher then makes the pack again
+VERSION = 2      # raise it when the pictures or the pack's settings change: the launcher then makes the pack again
 # The game writes its tiles one by one into texture pages that are already in use: without this the engine forgets the page's other tiles.
 CONFIG = 'MaxVRAMWriteSplits: 1024\n'
 M = d.PAD        # the neighbours that the passes see around a tile
+# A character is sent in a rectangle a few lines higher than its picture, with what was in memory before in those lines.
+INI = 'trailing_rows = 8\n'
+LARGEST = d.PAGE // 2 - 2 * d.PAD        # the widest and highest picture that a page of the AI holds
+
+class Picture(d.Art):
+    """an Art of a sprite picture: what the AI sees around it is worked out when a pass asks, in the pass's own process, not for 25,000 pictures at the start"""
+    @property
+    def around(self):
+        col = [self.pal[v] for v in self.px]; iy, ix = d.around(self.w, self.h, False, False); full = d.filled(col, self.w, self.h)
+        return [full[y * self.w + x] or 0x8000 for y in iy for x in ix]
+    @around.setter
+    def around(self, value): pass
 
 def plane_tiles(words, cols, rows, cells, seen, arts, names):
     """one Art for each tile of a plane not met yet, with what lies around it on the screen; its name is the one the engine gives it in the game"""
@@ -34,6 +46,32 @@ def plane_tiles(words, cols, rows, cells, seen, arts, names):
         art = d.Art(16, 16, tuple(at[words[i]] for i in t), pal, around, M, flat=False, line=d.solid, more=(False, False))
         names.append((name, len(arts), None, False)); arts.append(art)
 
+def sprites(game, rooms, say, arts, names):
+    """one Art for each picture of a sprite resource: the characters, the objects and the game's buttons. Its pack picture holds palette entries, so
+    one picture serves every room and every fade. The colours that the two passes see are those of most rooms of the resource's cluster."""
+    colours = collections.defaultdict(collections.Counter)
+    for n in range(disc.FIRST_ROOM, disc.LAST_ROOM + 1):
+        try: room = game.room(n)
+        except (struct.error, IndexError): continue
+        if room['layers'] and room['layer'][0] in game.found and all(p in game.found for p in room['palette']):
+            words = tuple(disc.clut(*(game.resource(p) for p in room['palette'])))
+            for cluster in (game.found[room['layer'][0]][0].lower(), None): colours[cluster][words] += 1
+    clusters = {game.found[game.room(n)['layer'][0]][0].lower() for n in rooms if game.room(n)['layer'][0] in game.found} if len(rooms) < 5 else None
+    seen = set(); found = sorted(game.found)
+    for i, res in enumerate(found):
+        if i % 200 == 0: say(.1 + .05 * i / len(found), 'Reading the disc: characters and objects')
+        cluster = game.found[res][0].lower()
+        if clusters is not None and cluster not in clusters | {'general'}: continue
+        data = game.resource(res)
+        if data[:6] != b'Sprite': continue
+        pal = (colours.get(cluster) or colours[None]).most_common(1)[0][0]
+        for w, h, dots in disc.frames(data):
+            name = '%08x-index.png' % zlib.crc32(dots)
+            if name in seen or max(dots) == 0 or w > LARGEST or h > LARGEST: continue
+            seen.add(name)
+            names.append((name, len(arts), d.INDEX, False))
+            arts.append(Picture(w, h, dots, pal, m=M, line=d.solid, more=(False, False)))
+
 def reader(wanted):
     def read(source, only, say):
         game = disc.Game(source); arts = []; names = []; seen = set()
@@ -42,9 +80,10 @@ def reader(wanted):
             say(.1 * i / len(rooms), 'Reading the disc: room %d of %d' % (i + 1, len(rooms)))
             planes, words = game.pictures(n)
             for cols, rows, cells in planes: plane_tiles(words, cols, rows, cells, seen, arts, names)
+        sprites(game, rooms, say, arts, names)
         return arts, names
     return read
 
 if __name__ == '__main__':
     d.run(d.Tool('Broken Sword', 'brokensword_hdpack.py', VERSION, 'replacements', reader(range(disc.FIRST_ROOM, disc.LAST_ROOM + 1)), __doc__,
-                 only=('--rooms', 'only these rooms, for a test'), config=CONFIG))
+                 only=('--rooms', 'only these rooms, for a test'), config=CONFIG, ini=INI))
