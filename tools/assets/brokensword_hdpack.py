@@ -12,7 +12,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import brokensword_disc as disc
 import dualpass as d
 from xxh3 import xxh3
-VERSION = 2      # raise it when the pictures or the pack's settings change: the launcher then makes the pack again
+VERSION = 3      # raise it when the pictures or the pack's settings change: the launcher then makes the pack again
 # The game writes its tiles one by one into texture pages that are already in use: without this the engine forgets the page's other tiles.
 CONFIG = 'MaxVRAMWriteSplits: 1024\n'
 M = d.PAD        # the neighbours that the passes see around a tile
@@ -47,7 +47,7 @@ def plane_tiles(words, cols, rows, cells, seen, arts, names):
         names.append((name, len(arts), None, False)); arts.append(art)
 
 def sprites(game, rooms, say, arts, names):
-    """one Art for each picture of a sprite resource: the characters, the objects and the game's buttons. Its pack picture holds palette entries, so
+    """one Art for each picture of a sprite or pointer resource: the characters, the objects, the game's buttons and the pointer. Its pack picture holds palette entries, so
     one picture serves every room and every fade. The colours that the two passes see are those of most rooms of the resource's cluster."""
     colours = collections.defaultdict(collections.Counter)
     for n in range(disc.FIRST_ROOM, disc.LAST_ROOM + 1):
@@ -63,9 +63,10 @@ def sprites(game, rooms, say, arts, names):
         cluster = game.found[res][0].lower()
         if clusters is not None and cluster not in clusters | {'general'}: continue
         data = game.resource(res)
-        if data[:6] != b'Sprite': continue
+        pointer = res >> 16 == 0x401
+        if not pointer and data[:6] != b'Sprite': continue
         pal = (colours.get(cluster) or colours[None]).most_common(1)[0][0]
-        for w, h, dots in disc.frames(data):
+        for w, h, dots in (disc.pointers if pointer else disc.frames)(data):
             name = '%08x-index.png' % zlib.crc32(dots)
             if name in seen or max(dots) == 0 or w > LARGEST or h > LARGEST: continue
             seen.add(name)

@@ -118,13 +118,14 @@ def parallax(d):
     return cols, rows, cells
 
 def frames(data):
-    """(width, lines, bytes) of each compressed picture of a sprite resource (characters, objects, the game's buttons), as the game sends it to the video
-    memory: one byte a dot, every other line of the screen. A wide one may be stored at half its width. Pictures of the other forms are not read."""
+    """(width, lines, bytes) of each picture of a sprite resource (characters, objects, the game's buttons), as the game sends it to the video
+    memory: one byte a dot, every other line of the screen. On this disc every form's name ("JIM ", "RLE7", "RLE0", "NONE") stands before the
+    same compression as the tiles. A wide one may be stored at half its width. A picture that does not unpack to its size is not read."""
     if data[:6] != b'Sprite': return
     for i in range(struct.unpack_from('<I', data, 20)[0]):
         at = struct.unpack_from('<I', data, 24 + 4 * i)[0]
         form, _, w, h = struct.unpack_from('<4sIHH', data, at)
-        if form != b'JIM ': continue
+        if form not in (b'JIM ', b'RLE7', b'RLE0', b'NONE'): continue
         try: dots = hif(data, at + 16)
         except IndexError: continue
         if w < 2 or h < 2: continue
@@ -133,6 +134,14 @@ def frames(data):
             w //= 2
         lines = len(dots) // w
         if lines and not w % 2: yield w, lines, dots[:lines * w]
+
+def pointers(data):
+    """(width, lines, bytes) of each picture of a pointer resource (cluster 4, group 1: the mouse's arrow and what it turns into over things):
+    the number of pictures, their width and height, 58 bytes of header in all, then one byte a dot, not compressed"""
+    if len(data) < 58: return
+    n, w, h = struct.unpack_from('<3H', data)
+    if not (0 < n <= 64 and 0 < w <= 128 and not w % 2 and 0 < h <= 128 and 0 <= len(data) - 58 - n * w * h < 4): return
+    for i in range(n): yield w, h, data[58 + i * w * h:58 + (i + 1) * w * h]
 
 def clut(a, b):
     """the 256 video memory words the game writes for a room's palettes, at full light: the first 184 colours from one resource, the rest from

@@ -5,6 +5,7 @@
 # kit.sh film <set up kit folder> <take folder>   a take of the first street at 4x: tools/run/film.py.
 # kit.sh probe <set up kit folder> <script.py>   a script of tools/study on the game in the first street.
 # kit.sh pictures <set up kit folder>   the stills of the README, at 4x.
+# kit.sh study <set up kit folder> <script.py>   the player's own build in the first street at 4x, then a script of tools/study.
 # kit.sh update <public kit.zip> <new kit.zip> <new folder>   rule C83: the public version installed, saved, DualPass HD on; the new zip over it,
 #                                       "Generate & rebuild" in its window, the saves loaded, the HD pack made again and counted, and the program
 #                                       compared by "same". FROM=pack <same arguments>: go on from a folder already updated (a job stops at 45 minutes).
@@ -77,12 +78,13 @@ soak)                                           # soak <set up kit folder> <minu
   "$PY" tools/run/soak.py "${3:-20}" > "$L/soak-run.log" 2>&1; rc=$?; rm -rf "$L/soak-shots"; cp -R logs/shots "$L/soak-shots"; stop
   tail -20 "$L/soak-run.log" | cut -c1-250; exit $rc ;;
 film|probe)                                     # film <set up kit folder> <take folder>: PLAY, a new game to the first street, tools/run/film.py
-                                                # probe <set up kit folder> <script.py> [arguments]: the same, then your script (the recording build)
+                                                # probe <set up kit folder> <script.py> [arguments]: the same, then your script (the recording build;
+                                                # DEBUG_TOOLS=1: a build that also keeps the list of drawings, as tools/study/sprite_draws.py needs)
   K="$(cd "$2" && pwd)" && own_port || exit 1
   # a player's build refuses to record its sound (rule C50): the take is made with a second build of the same installed kit, in the mode "quick"
   if [ ! -x "$K/build-film/Broken_Sword" ]; then
     ( cd "$K" && "$PY" psxrecomp/psxrecomp_cli.py rebuild --config game.toml --project-root . --build-dir build-film --exe-basename Broken_Sword \
-        --no-pgo --cmake-extra=-DPSX_BUILD_MODE=quick ) > "$L/film-build.log" 2>&1 || { echo "FAILED: the film build"; tail -15 "$L/film-build.log" | cut -c1-200; exit 1; }
+        --no-pgo --cmake-extra=-DPSX_BUILD_MODE=quick ${DEBUG_TOOLS:+--cmake-extra=-DPSX_DEBUG_TOOLS=ON} ) > "$L/film-build.log" 2>&1 || { echo "FAILED: the film build"; tail -15 "$L/film-build.log" | cut -c1-200; exit 1; }
   fi
   for f in mods saves settings.toml input.ini keybinds.ini; do [ -e "$K/build-release/$f" ] && { rm -rf "$K/build-film/$f"; cp -R "$K/build-release/$f" "$K/build-film/"; }; done
   [ -f "$K/build-film/game.toml" ] || cp "$K/build-release/game.toml" "$K/build-film/"
@@ -132,6 +134,11 @@ same)                                           # same <new kit.zip> <updated fo
   echo "updated: $(one "$K" | tr '\n' ' ')"; echo "new:     $(one "$K-new" | tr '\n' ' ')"
   [ "$(one "$K")" = "$(one "$K-new")" ] || { echo "FAILED: the updated program is not the one of a new install"; exit 1; }
   echo "SAME PROGRAM" ;;
+study)                                          # study <set up kit folder> <script.py> [arguments]: PLAY at 4x, the first street, then the script
+  K="$(cd "$2" && pwd)" && own_port || exit 1
+  KIT_ENV="PSX_INTERNAL_RESOLUTION=4x"; open_kit study 120 "$(play study)"
+  route study w40 pSTART w4 pCROSS w4 pSTART w4 pCROSS w45 w6 s:street
+  "$PY" "$3" "${@:4}" > "$L/study-run.log" 2>&1; rc=$?; stop; tail -70 "$L/study-run.log" | cut -c1-250; exit $rc ;;
 click)                                          # click <set up kit folder>: does a click of the mouse reach the game started by the launcher?
   K="$(cd "$2" && pwd)" && own_port || exit 1
   open_kit click 120 "$(play click)" --disc "$CUE"
