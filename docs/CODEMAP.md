@@ -79,6 +79,8 @@ Version 0.2.0. psxrecomp 819a07c14e; recomp-ui c40e9d59d1
 - `run.sh`: <build folder> <script.py> [arguments]: start the game hidden and silent on port 4388 with its own memory cards, run the script, stop the game.
 - `soak.py`: <minutes>: play the running game for <minutes> from the first street, at normal speed and without a pause: the computer's mouse clicks places of the ...
 - `steps.py`: what every route needs, any game.
+- `take.py`: <folder> <mode>: the site's film take (rule C24), run by tools/run/take.sh on a build with the debug tools (IR=4x PSX_X_DEBUG_PAUSE=1).
+- `take.sh`: kit <kit.zip> <new folder> | pack <folder> | run <folder> probe|probe2|title|stills|take-hd|take-orig|sound|explore: the site's film take (rule C24), ...
 - `volume.py`: <settings.toml> <0..100>: set the player's volume in a built game's settings, keeping the rest of the file.
 - `walk.py`: "<steps>": press what the steps say and take a picture after each; for finding the way through a menu whose memory is not known.
 
