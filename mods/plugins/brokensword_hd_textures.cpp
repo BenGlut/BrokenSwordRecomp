@@ -9,6 +9,7 @@
  * calls used here are documented as safe from any thread. */
 #include <SDL3/SDL.h>
 
+#include <algorithm>
 #include <cstdio>
 #include <cstdlib>
 #include <filesystem>
@@ -192,7 +193,9 @@ bool prepare(const ModPrepareContext& context, std::map<std::string, fs::path>&,
         return false;
     }
     std::vector<std::string> args = {"", "-I", "-B", psx_path::utf8(tool), psx_path::utf8(context.disc_path),
-                                     "--out", psx_path::utf8(pack), "--launcher"};
+                                     "--out", psx_path::utf8(pack), "--launcher",
+                                     /* The tool's own choice, half the cores, would take twice as long: the player waits at a progress bar. */
+                                     "--jobs", std::to_string(std::clamp(SDL_GetNumLogicalCPUCores() - 2, 1, 10))};
     if (want_ai) args.insert(args.end(), {"--ai", "--ai-cache", psx_path::utf8(context.cache_root / "brokensword-hd")});
     if (want_ai && gpu != "auto") args.insert(args.end(), {"--gpu", gpu});
     SDL_Process* process = start_tool(std::move(args), context.application_dir);
