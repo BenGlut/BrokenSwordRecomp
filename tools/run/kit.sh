@@ -102,7 +102,8 @@ update)                                         # update <public kit.zip> <new k
   Z1="$2"; Z2="$3"; K="$4"; NEW="$(unzip -p "$Z2" VERSION | tr -d '[:space:]')"
   if [ "${FROM:-}" = pack ]; then
     K="$(cd "$K" && pwd)" && own_port || exit 1
-    open_kit upd 3000 "wait:120;shot:$L/upd-1.png;click:969,820;wait:400000"
+    # the launcher starts making an old pack by itself when it opens, and does not start the game after: PLAY once it is ready
+    open_kit upd 3000 "wait:120;shot:$L/upd-1.png;wait-ready;wait:60;shot:$L/upd-2.png;play;wait:54000"
   else
   [ -e "$K" ] && { echo "$K exists"; exit 2; }; rm -rf "$L"/upd* "$L"/old*; mkdir -p "$K" && unzip -q "$Z1" -d "$K" && own_port || exit 1; K="$(cd "$K" && pwd)"
   echo "public version $(cat "$K/VERSION"), new version $NEW"
@@ -120,7 +121,7 @@ update)                                         # update <public kit.zip> <new k
     O:270,246 H:270,246 w30 s:card-loaded d:savestate,op=load,slot=1 w8 d:savestate_status s:state-loaded d:hd_textures
   stop; sleep 3
   P="$K/build-release/mods/texture-packs/SCES-00347-dualpass"; head -3 "$P/made.txt"; echo "pictures: $(ls "$P/replacements" | wc -l | tr -d ' '), $(du -sk "$P" | cut -f1) KB"
-  grep -q "version=2 passes=2" "$P/made.txt" || { echo "FAILED: the HD pack was not made again, both passes"; exit 1; }
+  grep -q "version=$(sed -n 's/^VERSION = \([0-9]*\).*/\1/p' tools/assets/brokensword_hdpack.py) passes=2" "$P/made.txt" || { echo "FAILED: the HD pack was not made again, both passes"; exit 1; }
   KIT_ENV="PSX_INTERNAL_RESOLUTION=4x"; open_kit count 120 "$(play upd-count)"
   route count w40 n:intro-film pSTART w4 pCROSS w4 pSTART w4 pCROSS w45 n:new-game w6 n:street x:street O:366,320 H:366,320 w8 n:walk-and-talk x:talk \
     R:250,250 w8 n:right-click x:right-click pSELECT w6 n:panel x:panel O:155,241 H:155,241 w3 O:230,245 H:230,245 w30 n:save-slots x:slots d:hd_textures
