@@ -128,6 +128,12 @@ Format facts from ScummVM's Sword1 engine (GPL; read for the format, no code tak
 - The fonts (group `0x400`) and the panel (group `0x405`) have palettes of their own: left out of the pack.
 - A player's build keeps no list of drawings: `tools/study/sprite_draws.py` needs `DEBUG_TOOLS=1 tools/run/kit.sh probe`.
 
+### The console's dithering (rule C92, 2026-12-29)
+
+`[video] dithering` stays `on`: it changes nothing here. The game draws its tiles and characters as raw textures (commands `0x65`, `0x2D`), which the
+console never dithers. The street, the panel and the save slots were compared in the three modes (`tools/study/dithering.py`): the panel and the slots
+are the same byte for byte, the street differs only as much as two pictures of one mode (its animation).
+
 ### The computer's mouse in the SELECT panel (SKYNET, 2026-12-28)
 
 - A click on a round button works (seen: "Recharger" at 155,275 in 640x480 numbers opens the memory card choice). As with the PlayStation Mouse, the

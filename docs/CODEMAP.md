@@ -84,6 +84,7 @@ Version 0.2.0. psxrecomp 819a07c14e; recomp-ui c40e9d59d1
 
 ## tools/study
 - `check_tiles.py`: <disc.cue> <dumps folder> <room>: do the tiles rebuilt from the disc carry the names the engine gave them in the game?
+- `dithering.py`: the street, the panel and the save slots in the three dithering modes (rule C92), two pictures a mode, in logs/shots.
 - `dualpass_state.toml`: Study: the game's DualPass HD on, with a pack already in mods/texture-packs/SCES-00347-dualpass.
 - `dump_state.toml`: Study: the engine's texture dump on, no replacement.
 - `file_refs.py`: <disc.cue or track01.bin> <program> [--base 0x...] [--words N]: names of disc files inside the program, with the pointers to them and the N words ...
@@ -144,6 +145,6 @@ A line `{1: a, 2: b}[DISC]` gives the address in each edition of the table above
   - 80: - Cursor: the game keeps it in screen units (640x480) at 0x800670C8 (x) and 0x800670CA (y); each port has half of it at 0x80067454/0x8006745C + 4*port.
   - 92: - Room table in `SCES_003.47` at `0x8004FE40` (room 1), 52 bytes a room: layers, width, height, grid width, then 4 layer, 3 grid, 2 palette and
   - 124: Two CPU shrink routines exist (`0x8002A84C`, `0x80031D24`) and did not run in that scene.
-  - 135: - A short click was lost more often than not, with the launcher or without (SKYNET, same day). The game reads the buttons in `0x80031A90`, once a
+  - 141: - A short click was lost more often than not, with the launcher or without (SKYNET, same day). The game reads the buttons in `0x80031A90`, once a
 - `tools/assets/brokensword_disc.py`
   - 8: ROOMS, FIRST_ROOM, LAST_ROOM = 0x8004FE40, 1, 99 # address and number of the first entry, and the last one tried
