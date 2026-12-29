@@ -5,6 +5,9 @@
 # kit.sh film <set up kit folder> <take folder>   a take of the first street at 4x: tools/run/film.py.
 # kit.sh probe <set up kit folder> <script.py>   a script of tools/study on the game in the first street.
 # kit.sh pictures <set up kit folder>   the stills of the README, at 4x.
+# kit.sh update <public kit.zip> <new kit.zip> <new folder>   rule C83: the public version installed, saved, DualPass HD on; the new zip over it,
+#                                       "Generate & rebuild" in its window, the saves loaded, the HD pack made again and counted, and the program
+#                                       compared with the one of a new install of the same zip (<new folder>-new, made by "first").
 # Taken from Spyro's tools/run/kit.sh (correct a fault there too). The disc is given with --disc at the first opening: the system's file window cannot
 # be scripted. Window hidden (SHOW=1: shown). Pictures in logs/kit. Heavy: through the queue (shared/pool.py).
 source "$(dirname "$0")/env.sh"; MODE="$1"; L="$W/logs/kit"; CUE="$W/$(ls ISO/*.cue | head -1)"; mkdir -p "$L" logs/shots
@@ -92,6 +95,35 @@ pictures)                                       # pictures <set up kit folder>: 
   route pictures w30 x:film w10 pSTART w3 x:after-film pCROSS w4 pSTART w4 pCROSS w45 n:new-game x:street w4 n:street O:366,320 H:366,320 w3 x:walk w6 x:talk w25 \
     n:walk-and-talk pSELECT w6 x:panel n:to-panel w4 n:panel O:155,241 H:155,241 w3 O:230,245 H:230,245 w30 x:slots n:to-slots w4 n:save-slots d:hd_textures d:dispatch_stats
   stop ;;
+update)                                         # update <public kit.zip> <new kit.zip> <new folder>
+  Z1="$2"; Z2="$3"; K="$4"; [ -e "$K" ] && { echo "$K exists"; exit 2; }; NEW="$(unzip -p "$Z2" VERSION | tr -d '[:space:]')"
+  rm -rf "$L"/upd* "$L"/old*; mkdir -p "$K" && unzip -q "$Z1" -d "$K" && own_port || exit 1; K="$(cd "$K" && pwd)"
+  echo "public version $(cat "$K/VERSION"), new version $NEW"
+  open_kit old 1800 "$(setup_script old)" --disc "$CUE"
+  route old $TO_STREET pSELECT w4 O:155,241 H:155,241 w3 O:230,245 H:230,245 w30 O:240,98 H:240,98 w3 O:134,382 H:134,382 w3 \
+    O:270,246 H:270,246 w30 s:saved d:savestate,op=save,slot=1 w5 d:savestate_status; stop; sleep 3
+  CLICK=64,567 ESRGAN="$W/work/esrgan" KIT_PATH="${KIT_PATH:-$PATH}" bash tools/run/launcher_hd.sh onplay "$K" || exit 1; free_port
+  unzip -q -o "$Z2" -d "$K" && own_port || exit 1
+  # the setup window of an update has a line more: the button is some 20 points lower, the second click catches it there
+  open_kit upd 3600 "wait:120;shot:$L/upd-1.png;click:374,783;wait:60;click:374,803;wait:600;shot:$L/upd-2.png;click:483,759;wait:600;shot:$L/upd-3.png;click:969,820;wait:200000"
+  grep -h "codegen_setup:" "$L/upd.log" | head -2
+  [ "$(tr -d '[:space:]' < "$K/build-release/psx_game_version.txt")" = "$NEW" ] || { echo "FAILED: the build is not $NEW"; exit 1; }
+  route upd $TO_STREET pSELECT w4 O:155,275 H:155,275 w3 O:230,245 H:230,245 w30 O:240,98 H:240,98 w3 O:134,382 H:134,382 w3 \
+    O:270,246 H:270,246 w30 s:card-loaded d:savestate,op=load,slot=1 w8 d:savestate_status s:state-loaded d:hd_textures
+  stop; sleep 3
+  P="$K/build-release/mods/texture-packs/SCES-00347-dualpass"; head -3 "$P/made.txt"; echo "pictures: $(ls "$P/replacements" | wc -l | tr -d ' '), $(du -sk "$P" | cut -f1) KB"
+  grep -q "version=2 passes=2" "$P/made.txt" || { echo "FAILED: the HD pack was not made again, both passes"; exit 1; }
+  KIT_ENV="PSX_INTERNAL_RESOLUTION=4x"; open_kit count 120 "$(play upd-count)"
+  route count w40 n:intro-film pSTART w4 pCROSS w4 pSTART w4 pCROSS w45 n:new-game w6 n:street x:street O:366,320 H:366,320 w8 n:walk-and-talk x:talk \
+    R:250,250 w8 n:right-click x:right-click pSELECT w6 n:panel x:panel O:155,241 H:155,241 w3 O:230,245 H:230,245 w30 n:save-slots x:slots d:hd_textures
+  cp "$L/count/counts.json" "$L/upd-counts.json"; grep -E "count " "$L/route-count.log" | cut -c1-200; stop; sleep 3; KIT_ENV=""
+  # a new install of the same zip, and the same program and overlay compiler in both (rule C53)
+  bash tools/run/kit.sh first "$Z2" "$K-new" || exit 1
+  one() { size -m "$1/build-release/Broken_Sword" | grep -m1 "Section __text"; nm -j "$1/build-release/Broken_Sword" | sort | shasum | cut -c1-16
+    t=$(find "$1" -name psxrecomp-game -path "*overlay_toolchain*" | head -1); [ -n "$t" ] && "$t" --codegen-hash 2>/dev/null | tail -1; }
+  echo "updated: $(one "$K" | tr '\n' ' ')"; echo "new:     $(one "$K-new" | tr '\n' ' ')"
+  [ "$(one "$K")" = "$(one "$K-new")" ] || { echo "FAILED: the updated program is not the one of a new install"; exit 1; }
+  echo "KIT UPDATE DONE: look at the pictures of logs/kit" ;;
 click)                                          # click <set up kit folder>: does a click of the mouse reach the game started by the launcher?
   K="$(cd "$2" && pwd)" && own_port || exit 1
   open_kit click 120 "$(play click)" --disc "$CUE"

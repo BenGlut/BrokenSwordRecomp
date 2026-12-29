@@ -42,7 +42,7 @@ for step in sys.argv[1:]:
     elif step.startswith('r:'):
         a, n = step[2:].split(','); say(a, [hex(u32(int(a, 16) + 4 * i)) for i in range(int(n))])
     elif step.startswith('d:'):                                             # any debug command: d:name,key=value
-        name, *args = step[2:].split(','); say(name, json.dumps(call(name, **{k: int(v, 0) for k, v in (a.split('=') for a in args)}))[:4000])
+        name, *args = step[2:].split(','); say(name, json.dumps(call(name, **{k: int(v, 0) if v[:1].isdigit() else v for k, v in (a.split('=') for a in args)}))[:4000])
     elif step == 'g': say(json.dumps(call('gpu_state'))[:900])
     elif step.startswith('n:'):
         h = call('hd_textures'); now = [h.get('applied_draws', 0), h.get('draw_queries', 0)]; counts[step[2:]] = [now[0] - last[0], now[1] - last[1]]; last = now
