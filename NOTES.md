@@ -112,15 +112,18 @@ Format facts from ScummVM's Sword1 engine (GPL; read for the format, no code tak
 - A screenshot at the internal resolution is 640x256 times the scale: the screen shows it as 4:3 (`tools/run/media.py` squares it). The opening films
   come out black in such a screenshot: take the window's picture for a film.
 
-### Sprites (characters and objects): not in the pack, and why
+### Characters, objects and the pointer (0.2.0)
 
-- `Sprite` resources: the 20-byte resource header, a frame count, an offset for each frame; a frame is `JIM `/`RLE7`/`RLE0`/`NONE`, packed size, width,
-  height, two offsets. A `JIM ` frame is compressed like a tile and holds every other line (width x height/2 bytes).
-- The game uploads a frame into a rectangle whose height is rounded up: 1 to 4 lines under the picture hold what was in memory before. The engine names
-  a texture by the whole rectangle it received, so such a name cannot be computed from the disc. Measured in the Paris street (2026-12-28): of 106
-  sprite textures dumped, only the 8 without extra lines match a frame of the disc; zeros, the last line or the first lines in the extra ones match none.
-- A pack with 8 frames of an animation in HD and the others original would flicker: sprites are left out. What would change it: the engine matching an
-  upload on the lines that are drawn.
+- `Sprite` resources: the 20-byte resource header, a frame count, an offset for each frame; a frame is a form's name (`JIM `, `RLE7`, `RLE0`, `NONE`),
+  packed size, width, height, two offsets. On this disc all four forms are compressed like a tile and hold every other line (width x height/2 bytes).
+  George standing in the first street is `0x4060080` frame 0, form `RLE7` (matched byte for byte with video memory).
+- The pointer's resources (cluster 4, group 1) are apart: picture count, width, height, 58 bytes of header in all, then the pictures, not compressed.
+- The game uploads a frame into a rectangle a few lines higher, with what was in memory before in those lines: `Hashes.ini` of the pack says
+  `trailing_rows = 8`, and the engine then matches an upload on fewer lines.
+- The game does not shrink George in the processor here: it sends the whole frame and draws it on a smaller quad (84x75 texels on 56x51 in the street).
+  Two CPU shrink routines exist (`0x8002A84C`, `0x80031D24`) and did not run in that scene.
+- A frame's picture holds palette entries (`<CRC-32>-index.png`), so one serves every room and fade.
+- A player's build keeps no list of drawings: `tools/study/sprite_draws.py` needs `DEBUG_TOOLS=1 tools/run/kit.sh probe`.
 
 ### The computer's mouse in the SELECT panel (SKYNET, 2026-12-28)
 

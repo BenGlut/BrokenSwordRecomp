@@ -18,6 +18,5 @@
 
 ## Later
 
-- HD for the characters and objects (the game sends them with leftover lines of memory, so their pictures cannot be named from the disc: see NOTES.md),
-  for the screens of half width and for the menu pictures.
+- HD for the screens of half width or unusual height, the words and the save and load screens.
 - The other discs of the game (other languages).
