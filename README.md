@@ -95,7 +95,8 @@ SCES-00347. The reference is printed on the disc and on its box.
 | <img src="docs/readme/i-adds.svg" width="24" height="24" alt=""> | **HD textures** | Off until you turn them on: [made on your computer from your own disc](#hd-textures) |
 
 This is an **early version**. A script played it on macOS (Apple Silicon); **no person has played it yet**, and a real controller
-is not tested. Windows and Linux are not tested. [ROADMAP.md](ROADMAP.md) lists every check and what comes next. Tell us how far you get:
+is not tested. On Linux: installed from the kit on a fresh Ubuntu 24.04 (x86-64) with the packages below; the game starts. Speed,
+sound and a graphics card were not tested there. Windows is not tested. [ROADMAP.md](ROADMAP.md) lists every check and what comes next. Tell us how far you get:
 [open an issue](https://github.com/BenGlut/BrokenSwordRecomp/issues) with your system and the place in the game.
 
 ## Play in four steps
@@ -106,7 +107,7 @@ is not tested. Windows and Linux are not tested. [ROADMAP.md](ROADMAP.md) lists 
 |:---:|:---:|:---:|
 | Apple Silicon (M1 or newer) | Windows 10 / 11, 64-bit | x64 |
 | `…-macos-arm64.zip` | `…-windows-x64.zip` | `…-linux-x64.zip` |
-| **Played by a script** | Built and checked automatically, not yet played | Built automatically, not yet played |
+| **Played by a script** | Built and checked automatically, not yet played | Starts on Ubuntu 24.04, not yet played |
 
 All three are on the **[latest release page](https://github.com/BenGlut/BrokenSwordRecomp/releases/latest)**. Unzip yours into a
 folder of its own, for example `Documents/BrokenSword`.
