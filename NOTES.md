@@ -128,6 +128,9 @@ Format facts from ScummVM's Sword1 engine (GPL; read for the format, no code tak
 - The fonts (group `0x400`) and the panel (group `0x405`) have palettes of their own: left out of the pack.
 - A player's build keeps no list of drawings: `tools/study/sprite_draws.py` needs `DEBUG_TOOLS=1 tools/run/kit.sh probe`.
 
+The 20-minute run of 0.2.0 passed alone on a Mac mini M4 (slowest half minute 49.75 images a second, no sound gap, no unknown code, 1150 MB). The same run
+queued beside other games' compiles fell to 39 a second in its first minute, with sound cuts: measure it alone.
+
 ### The console's dithering (rule C92, 2026-12-29)
 
 `[video] dithering` stays `on`: it changes nothing here. The game draws its tiles and characters as raw textures (commands `0x65`, `0x2D`), which the
