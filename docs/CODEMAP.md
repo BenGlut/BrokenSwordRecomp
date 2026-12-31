@@ -28,6 +28,9 @@ Version 0.2.0. psxrecomp 819a07c14e; recomp-ui c40e9d59d1
 - `kit-smoke-windows.yml`: Smoke test of a Windows kit (published, or from a Setup kit run) on a clean Windows runner, without a disc.
 - `setup-kit.yml`: Self-compile kits (setup host, no game code) for Linux, Windows and macOS.
 
+## docs/functions
+- `README.md`: Functions of the game
+
 ## mods/plugins
 - `brokensword_hd_textures.cpp`: DualPass HD (textures from your disc): before the game starts, make the texture pack with tools/assets/brokensword_hdpack.py from the disc the player ...
 - `brokensword_mouse.c`: The game's pointer follows the computer's (package broken-sword.mouse).
