@@ -58,6 +58,15 @@ class Game:
         except (IndexError, struct.error): return None                     # half width and tall rooms
         return cols, rows, ts, clut(*(self.resource(p) for p in r['palette']))
 
+    def foregrounds(self, n):
+        """[(columns, rows, {(column, row): 64-byte tile}, {(column, row): 128 bytes sent for it})] of a room's foreground layers"""
+        r = self.room(n); out = []
+        for res, grid in zip(r['layer'][1:r['layers']], r['grid']):
+            if res in self.found and grid in self.found:
+                try: out.append(layer(self.resource(res), self.resource(grid), r['width'], r['height']))
+                except (IndexError, struct.error): pass                     # a form that is not read yet
+        return out
+
     def pictures(self, n):
         """[(columns, rows, {(column, row): tile})] of a room, the background first and then its parallax planes, and the room's 256 words"""
         found = self.background(n)
@@ -69,6 +78,20 @@ class Game:
                 try: out.append(parallax(self.resource(res)))
                 except (IndexError, struct.error): pass                     # a form that is not read yet
         return out, words
+
+def layer(data, grid, width, height):
+    """(columns, rows, {(column, row): tile}, {(column, row): the tile and the 64 bytes after it}) of a foreground layer, the things that stand in front of the characters: a "Layer" resource is tiles of
+    16x4 stored dots (16x8 on the screen) behind a header of 20 bytes, and its grid, behind 28 bytes, names one (from 1, 0 for none) for each such
+    place of the room and of a margin around it: 8 places at the left and right, 16 above and below"""
+    wide, tall = width // 16 + 16, height // 8 + 32
+    if data[:5] != b'Layer' or len(grid) < 28 + 2 * wide * tall: raise IndexError('not a foreground layer')
+    cells, followed = {}, {}
+    for i, n in enumerate(struct.unpack_from(f'<{wide * tall}H', grid, 28)):
+        tile = data[20 + 64 * (n - 1):20 + 64 * n] if n else b''
+        if len(tile) == 64:
+            cells[i % wide, i // wide] = tile
+            followed[i % wide, i // wide] = data[20 + 64 * (n - 1):20 + 64 * n + 64].ljust(128, b'\0')
+    return wide, tall, cells, followed
 
 def index(d):
     """resource id (cluster+1, group, number) -> (cluster name, offset, length), from SWORDRES.RIF"""

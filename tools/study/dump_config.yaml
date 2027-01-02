@@ -1,0 +1,3 @@
+MaxVRAMWriteSplits: 1024
+DumpTextureWidthThreshold: 1
+DumpTextureHeightThreshold: 1

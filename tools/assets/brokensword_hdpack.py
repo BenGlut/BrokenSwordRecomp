@@ -5,14 +5,14 @@ Python 3, standard library only.
   brokensword_hdpack.py <disc.cue | disc.bin> --out <pack dir> [--ai [<Real-ESRGAN dir>]] [--gpu N] [--jobs N] [--rooms 1,2]
 
 The launcher runs it for you: Mods page, "HD Textures (from your disc)". This is the command line version.
-The rooms' backgrounds and parallax planes, the characters, the objects and the pointer are made 4 times larger. Keep the pack on your machine: it is made from the game's artwork. This tool contains no
+The rooms' backgrounds, parallax planes and foreground layers, the characters, the objects, the pointer and the inventory's icons are made 4 times larger. Keep the pack on your machine: it is made from the game's artwork. This tool contains no
 game data. The two passes are explained in dualpass.py; pass 2 (--ai) needs a graphics card, pass 1 alone works without one."""
 import collections, os, struct, sys, zlib
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import brokensword_disc as disc
 import dualpass as d
 from xxh3 import xxh3
-VERSION = 4      # raise it when the pictures or the pack's settings change: the launcher then makes the pack again
+VERSION = 5      # raise it when the pictures or the pack's settings change: the launcher then makes the pack again
 # The game writes its tiles one by one into texture pages that are already in use: without this the engine forgets the page's other tiles.
 CONFIG = 'MaxVRAMWriteSplits: 1024\n'
 M = d.PAD        # the neighbours that the passes see around a tile
@@ -30,25 +30,28 @@ class Picture(d.Art):
     @around.setter
     def around(self, value): pass
 
-def plane_tiles(words, cols, rows, cells, seen, arts, names):
-    """one Art for each tile of a plane not met yet, with what lies around it on the screen; its name is the one the engine gives it in the game"""
-    W, H = cols * 16, rows * 16; picture = [0] * (W * H)
+def plane_tiles(words, cols, rows, cells, seen, arts, names, tall=16, followed=None):
+    """one Art for each tile of a plane not met yet, with what lies around it on the screen; its name is the one the engine gives it in the game.
+    A foreground layer's tile is `tall` = 4 stored lines, and the game sends it in a rectangle of 8: the 64 bytes that follow it in its resource
+    go along (`followed` = {(column, row): those 128 bytes}), though only the tile is drawn."""
+    W, H = cols * 16, rows * tall; picture = [0] * (W * H)
     for (x, y), t in cells.items():
-        for line in range(16): at = (y * 16 + line) * W + x * 16; picture[at:at + 16] = [words[i] for i in t[line * 16:line * 16 + 16]]
+        for line in range(tall): at = (y * tall + line) * W + x * 16; picture[at:at + 16] = [words[i] for i in t[line * 16:line * 16 + 16]]
     for (tx, ty), t in sorted(cells.items(), key=lambda c: (c[0][1], c[0][0])):
         low, high = min(t), max(t)
         if high == 0: continue                                              # nothing to see
-        name = 'texupload-P8-%016X-%016X-8x16-0-0-16x16-P%d-%d.png' % (xxh3(t), xxh3(struct.pack('<%dH' % (high - low + 1), *words[:high - low + 1])), low, high)
+        sent, size = (followed[tx, ty], '8x8-0-0-16x4') if followed else (t, '8x16-0-0-16x16')
+        name = 'texupload-P8-%016X-%016X-%s-P%d-%d.png' % (xxh3(sent), xxh3(struct.pack('<%dH' % (high - low + 1), *words[:high - low + 1])), size, low, high)
         if name in seen: continue
         seen.add(name)
-        around = [picture[min(max(ty * 16 + y, 0), H - 1) * W + min(max(tx * 16 + x, 0), W - 1)] for y in range(-M, 16 + M) for x in range(-M, 16 + M)]
-        around = [v or 0x8000 for v in d.filled(around, 16 + 2 * M, 16 + 2 * M)]    # the empty dots take a neighbour's colour for the AI
+        around = [picture[min(max(ty * tall + y, 0), H - 1) * W + min(max(tx * 16 + x, 0), W - 1)] for y in range(-M, tall + M) for x in range(-M, 16 + M)]
+        around = [v or 0x8000 for v in d.filled(around, 16 + 2 * M, tall + 2 * M)]    # the empty dots take a neighbour's colour for the AI
         pal = sorted({words[i] for i in t}); at = {c: i for i, c in enumerate(pal)}
-        art = d.Art(16, 16, tuple(at[words[i]] for i in t), pal, around, M, flat=False, line=d.solid, more=(False, False))
+        art = d.Art(16, tall, tuple(at[words[i]] for i in t), pal, around, M, flat=False, line=d.solid, more=(False, False))
         names.append((name, len(arts), None, False)); arts.append(art)
 
 def sprites(game, rooms, say, arts, names):
-    """one Art for each picture of a sprite or pointer resource: the characters, the objects and the pointer. Its pack picture holds palette entries, so
+    """one Art for each picture of a sprite or pointer resource: the characters, the objects, the pointer and the inventory's icons. Its pack picture holds palette entries, so
     one picture serves every room and every fade. The colours that the two passes see are those of most rooms of the resource's cluster."""
     colours = collections.defaultdict(collections.Counter)
     for n in range(disc.FIRST_ROOM, disc.LAST_ROOM + 1):
@@ -65,7 +68,7 @@ def sprites(game, rooms, say, arts, names):
         if clusters is not None and cluster not in clusters | {'general'}: continue
         data = game.resource(res)
         if res >> 16 in (0x400, 0x405): continue      # the fonts and the game's panel have palettes of their own: left as on the disc
-        pointer = res >> 16 == 0x401
+        pointer = res >> 16 in (0x401, 0x402)      # the pointer, and the inventory's icons, which are kept the same way
         if not pointer and data[:6] != b'Sprite': continue
         pal = (colours.get(cluster) or colours[None]).most_common(1)[0][0]
         for w, h, dots in (disc.pointers if pointer else disc.frames)(data):
@@ -83,6 +86,8 @@ def reader(wanted):
             say(.1 * i / len(rooms), 'Reading the disc: room %d of %d' % (i + 1, len(rooms)))
             planes, words = game.pictures(n)
             for cols, rows, cells in planes: plane_tiles(words, cols, rows, cells, seen, arts, names)
+            if planes:
+                for cols, rows, cells, followed in game.foregrounds(rooms[i]): plane_tiles(words, cols, rows, cells, seen, arts, names, 4, followed)
         sprites(game, rooms, say, arts, names)
         return arts, names
     return read

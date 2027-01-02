@@ -2,7 +2,7 @@
 
 Written by a script before each commit (format 2); do not edit. A better line here = a better first sentence in the file.
 
-Version 0.2.0. psxrecomp 819a07c14e; recomp-ui c40e9d59d1
+Version 0.3.0. psxrecomp d0ae81bb0b; recomp-ui c40e9d59d1
 
 ## Editions of the disc: one program each
 | serial | disc | DISC | configuration | load | entry | code size | known functions | generated in | md5 of track 1 |
@@ -57,6 +57,7 @@ Version 0.2.0. psxrecomp 819a07c14e; recomp-ui c40e9d59d1
 - `checks.py`: [folder]: quick checks of a game repository, without a build and without game data.
 - `heavy_lock.sh`: shared from the notes folder (shared/heavy_lock.sh), v7: a queue inside the same queue does not block, a priority is a head start, three hours for 1, ...
 - `make_icon.py`: our own icon (assets/psxrecomp.png and .ico, the names the kit expects) and logo (docs/logo.svg): a sword broken in two.
+- `strip_setup_test_data.py`: Remove memory-card and save-state data from player setup kits.
 
 ## tools/assets
 - `brokensword_disc.py`: the rooms' background and parallax tiles of Broken Sword (SCES-00347), read from the player's own disc.
@@ -96,6 +97,7 @@ Version 0.2.0. psxrecomp 819a07c14e; recomp-ui c40e9d59d1
 - `gt2_compare_discs.py`
 - `hd_job.sh`: <pack folder>: on a build machine: the engine's test of the numbered HD packs, then the whole DualPass HD pack from ISO/.
 - `hd_state.toml`: Study: HD Texture Packs on, loading replacements.
+- `layer_uploads.py`: how the game sends its foreground layers to video memory.
 - `ls_disc.py`: <disc.cue or track01.bin> [outdir]: list the files (sector, size, kind, path); with outdir, extract the Form 1 ones. "audio" = listed in the file ...
 - `mipsdis.py`: <program> <start hex> <count> [--base 0x...]: MIPS I disassembler (no GTE names). start = RAM address. <program> is a PS-X EXE, or an overlay with ...
 - `mmv3_count_pictures.py`
