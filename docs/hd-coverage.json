@@ -1,23 +1,51 @@
 {
- "version": "0.2.0",
+ "version": "0.3.0",
  "counter": "applied_draws",
- "where": "macOS kit of 0.2.0 unzipped over the public 0.1.0, HD made again by the launcher (pack version 4), Mac mini (M4), OpenGL 4x, hidden window, one session from power on: opening film, new game, first street of Paris, a walk, a talk, a right click, the game's panel, the memory card slots",
+ "where": "macOS kit of 0.3.0 unzipped over the public 0.2.0, HD made again by the launcher (pack version 5), Mac mini (M4), OpenGL 4x, hidden window, one session from power on: opening film, new game, first street of Paris, a walk, a talk, a right click, the game's panel, the memory card slots",
  "scenes": {
-  "new game, until the street": [2888656, 3120532],
-  "first street of Paris": [421590, 445070],
-  "walking and talking in the street": [476718, 506660],
-  "right click in the street": [520376, 551448],
-  "game panel": [6030, 42976],
-  "memory card slots": [638, 44364]
+  "new game, until the street": [
+   3037334,
+   3122018
+  ],
+  "first street of Paris": [
+   438584,
+   446146
+  ],
+  "walking and talking in the street": [
+   493642,
+   505606
+  ],
+  "right click in the street": [
+   538424,
+   549940
+  ],
+  "game panel": [
+   6248,
+   43042
+  ],
+  "memory card slots": [
+   636,
+   44298
+  ]
  },
- "files": {"looked_at": 50, "with_pictures": 34, "read_by_the_tool": 11},
+ "files": {
+  "looked_at": 50,
+  "with_pictures": 34,
+  "read_by_the_tool": 11
+ },
  "left_out": [
-  "About 5 % of the textured draws in the street stay as on the disc. Most likely the foreground layers (the things in front of the characters, two 'Layer' resources in the first street), which the tool does not read; not yet confirmed draw by draw.",
+  "About 2 % of the textured draws in the street stay as on the disc (0.2.0: about 5 %, mostly the foreground layers, which the tool now reads).",
+  "The inventory's icons are in the pack since 0.3.0 but were not seen on screen.",
   "The game's panel and its memory card screens, and the fonts: they have palettes of their own, so they are left out of the pack (made with a room's palette they came out as noise).",
   "Rooms 45, 53, 54, 55, 57, 63 and 71 (half width or unusual height) are not read by the tool.",
   "The 20 films of STREAMS are video, not textures. WARNING.TIM, KEY.RBM and TRAIN.PLX are not read.",
   "While a screen fades from or to black, its darkened pictures are the original ones.",
   "Characters and objects are seen in HD in the first street only: other places of the story were not reached."
  ],
- "passes": {"both": 75155, "first_only": 0, "original": 0, "why": ""}
+ "passes": {
+  "both": 95890,
+  "first_only": 0,
+  "original": 0,
+  "why": ""
+ }
 }

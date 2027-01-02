@@ -95,7 +95,7 @@ SCES-00347. The reference is printed on the disc and on its box.
 | <img src="docs/readme/i-adds.svg" width="24" height="24" alt=""> | **HD textures** | Off until you turn them on: [made on your computer from your own disc](#hd-textures) |
 
 This is an **early version**. A script played it on macOS (Apple Silicon); **no person has played it yet**, and a real controller
-is not tested. On a Windows 11 PC (Core i5-6500, Intel HD Graphics 530) a script built the 0.1.0 kit and played up to the first scene, in front of the café, where the pointer answers (speed and sound were not measured there). On Linux: installed from the kit on a fresh Ubuntu 24.04 (x86-64) with the packages below; the game starts. Speed,
+is not tested. On a Windows 11 PC (Core i5-6500, Intel HD Graphics 530) a script built the 0.3.0 kit and played up to the first scene, in front of the café (speed and sound were not measured there). On Linux: installed from the kit on a fresh Ubuntu 24.04 (x86-64) with the packages below; the game starts. Speed,
 sound and a graphics card were not tested there. [ROADMAP.md](ROADMAP.md) lists every check and what comes next. Tell us how far you get:
 [open an issue](https://github.com/BenGlut/BrokenSwordRecomp/issues) with your system and the place in the game.
 
@@ -182,10 +182,10 @@ Every key can be changed in the launcher's **Controller** page.
 
 ## HD textures
 
-**DualPass HD (textures from your disc)** makes the backgrounds of the game's screens, the planes that scroll behind them, George and the other
-characters, the objects, and the mouse pointer 4 times larger, on your computer, from your own disc. No artwork is downloaded
+**DualPass HD (textures from your disc)** makes the backgrounds of the game's screens, the planes that scroll behind them, what stands in front of
+the characters, George and the others, the objects, the mouse pointer and the inventory's icons 4 times larger, on your computer, from your own disc. No artwork is downloaded
 or included. In the launcher, open **Mods**, turn the switch on, press **▶ PLAY** and wait for the progress bar. The pack is made once: it takes
-about 50 minutes on a Mac mini (M4) and about 700 MB (2 GB or more while it is made). You can cancel: the second pass goes on where it stopped.
+about 50 minutes on a Mac mini (M4) and about 750 MB (2 GB or more while it is made). You can cancel: the second pass goes on where it stopped.
 
 The first pass cleans up and rounds the outlines, the second is an AI (Real-ESRGAN, about 50 MB downloaded once). It needs the OpenGL
 renderer and, for the second pass, a graphics card with Vulkan or Metal; without one you get the first pass alone. The game's panel, the save and load
