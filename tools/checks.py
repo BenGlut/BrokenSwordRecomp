@@ -41,6 +41,11 @@ def version():
     if tags and number(v) < max(map(number, tags)): err('version', f'VERSION is {v}, older than the tag v{max(tags, key=number)}')
     if 'CHANGELOG.md' in tracked and not re.search(rf'^##.*\b{re.escape(v)}\b', read('CHANGELOG.md'), re.M): err('version', f'CHANGELOG.md has no title for {v}')
 
+def pack():                                             # the launcher remakes an HD pack only when the plugin knows the tool's new number
+    tool = re.search(r'^VERSION = (\d+)', read('tools/assets/brokensword_hdpack.py'), re.M)[1]
+    known = re.search(r'kToolVersion = (\d+)', read('mods/plugins/brokensword_hd_textures.cpp'))[1]
+    if tool != known: err('pack', f'brokensword_hdpack.py is version {tool}, the plugin expects {known}')
+
 def placeholders():
     for p in tracked:
         if p.startswith('packaging/') or not p.endswith(('.md', '.txt', '.toml')) or p.endswith('CMakeLists.txt'): continue
@@ -79,7 +84,7 @@ def files():
         if size > MAX: err('files', f'{p} is {size / 1e6:.1f} MB, more than {MAX / 1e6:.0f}')
         if os.path.splitext(p)[1].lower() in GAME or re.search(r'(^|/)scph\d+', p, re.I): err('files', f'{p} looks like game data')
 
-for check in (pins, version, placeholders, links, files):
+for check in (pins, version, pack, placeholders, links, files):
     before = len(errors)
     try: check()
     except FileNotFoundError as e: err(check.__name__, f'{os.path.relpath(e.filename, ROOT)} is missing')

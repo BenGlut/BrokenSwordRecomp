@@ -17,7 +17,7 @@ pack)
 run)
   K="$(cd "$2" && pwd)"; T="$W/hero/take-$(cat "$K/VERSION")"; B="$K/build-take"; mkdir -p "$T" "$B/mods/texture-packs"
   case "$3" in probe*) rm -rf "$T/probe";; title) rm -rf "$T/title";; take-hd) rm -rf "$T/hd";; take-orig) rm -rf "$T/original";; explore) rm -rf "$T/explore";; stills) rm -rf "$T/stills";; esac
-  grep -q "version=4 passes=2" "$K/build-release/mods/texture-packs/SCES-00347-dualpass/made.txt" || { echo "FAILED: no HD pack in $K"; exit 1; }
+  grep -q "version=$(sed -n 's/^VERSION = \([0-9]*\).*/\1/p' tools/assets/brokensword_hdpack.py) passes=2" "$K/build-release/mods/texture-packs/SCES-00347-dualpass/made.txt" || { echo "FAILED: no HD pack in $K"; exit 1; }
   for f in "$K"/build-release/mods/*; do [ "$(basename "$f")" = texture-packs ] || { rm -rf "$B/mods/$(basename "$f")"; cp -R "$f" "$B/mods/"; }; done
   ln -sfn "$K/build-release/mods/texture-packs/SCES-00347-dualpass" "$B/mods/texture-packs/SCES-00347-dualpass"
   cp "$K/build-release/game.toml" "$B/"; "$PY" - "$B/mods/state.toml" <<'PY'
